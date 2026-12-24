@@ -11,6 +11,9 @@ __pycache__/
 *.pem
 .env
 .env.*
+!.env.example
+config/modules.json
+config/persona.json
 data/
 logs/
 runtime/
