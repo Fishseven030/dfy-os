@@ -1,6 +1,6 @@
-# DFY OS (`v6.2.0`) — Local-First Modular Personal AI Operating System
+# DFY OS (`v6.2.1`) — Local-First Modular Personal AI Operating System
 
-![Version](https://img.shields.io/badge/version-v6.2.0-blue?style=flat-square)
+![Version](https://img.shields.io/badge/version-v6.2.1-blue?style=flat-square)
 ![SemVer](https://img.shields.io/badge/SemVer-2.0.0-informational?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 ![AI Training](https://img.shields.io/badge/AI%20Training-Prohibited%20(No%20Claude%20%2F%20TDM%20Opt--Out)-red?style=flat-square)

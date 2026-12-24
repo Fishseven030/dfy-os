@@ -1,7 +1,7 @@
 # Custom Character, Persona & LLM API Setup Guide
 # 自訂專屬角色、人設、Live2D 與 LLM API 接入指南
 
-> **Version**: `v6.2.0` | **適用對象**：想在 DFY OS 上打造專屬 AI 夥伴、換上自己角色或串接 LLM API 的使用者。
+> **Version**: `v6.2.1` | **適用對象**：想在 DFY OS 上打造專屬 AI 夥伴、換上自己角色或串接 LLM API 的使用者。
 
 ---
 

@@ -5,6 +5,11 @@ All notable changes to **DFY OS** are documented in this file.
 The format strictly follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
 and this project adheres strictly to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [6.2.1] - 2026-12-24
+
+### Fixed
+- **Zero-Residue Game Exit (`src/hub/hub_radar.py`)**: Also cleanly closes the dedicated `hub_edge_profile` Edge App window during game shutdown (without touching the user's normal browser), preventing a lingering `127.0.0.1 ERR_CONNECTION_REFUSED` window.
+
 ## [6.2.0] - 2026-12-24
 
 ### Added

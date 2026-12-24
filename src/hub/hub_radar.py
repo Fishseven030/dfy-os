@@ -422,7 +422,8 @@ def shutdown_entire_dfy_suite(
             f"$me={my_pid}; Get-CimInstance Win32_Process | Where-Object {{ "
             f"$_.ProcessId -ne $me -and ($_.CommandLine -like '*skydive_overlay*' -or $_.CommandLine -like '*glance_hud*' "
             f"-or $_.CommandLine -like '*dafeiyu*serve*' -or $_.CommandLine -like '*核心看守*' -or $_.CommandLine -like '*連線守護*' "
-            f"-or $_.CommandLine -like '*大肥魚桌寵*' -or $_.CommandLine -like '*watch_inbox*' -or $_.CommandLine -like '*tts_worker*') "
+            f"-or $_.CommandLine -like '*大肥魚桌寵*' -or $_.CommandLine -like '*watch_inbox*' -or $_.CommandLine -like '*tts_worker*' "
+            f"-or $_.CommandLine -like '*hub_edge_profile*') "
             f"}} | ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }}"
         )
         try:
