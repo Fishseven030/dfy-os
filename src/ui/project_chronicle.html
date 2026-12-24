@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大肥魚 × 全專案工程歷程與演進總覽</title>
+<link rel="stylesheet" href="/_hub/tokens.css">
+<style>
+  :root {
+    --bg: var(--oc-bg, #09090b);
+    --s1: var(--oc-surface-1, #101014);
+    --s2: var(--oc-surface-2, #16161b);
+    --s3: var(--oc-surface-3, #1e1e25);
+    --bd: var(--oc-border, rgba(255,255,255,0.115));
+    --bd2: var(--oc-border-strong, rgba(255,255,255,0.22));
+    --t1: var(--oc-text-1, rgba(244,244,245,0.97));
+    --t2: var(--oc-text-2, rgba(228,228,231,0.86));
+    --t3: var(--oc-text-3, rgba(180,180,194,0.76));
+    --acc: var(--oc-accent, #818cf8);
+    --ok: var(--oc-ok, #34d399);
+    --warn: var(--oc-warn, #fbbf24);
+    --err: var(--oc-err, #f87171);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--t1);
+    font-family: var(--oc-font-sans, "Inter","Segoe UI","Microsoft JhengHei UI",system-ui,sans-serif);
+    font-size: 13.5px; line-height: 1.65; -webkit-font-smoothing: antialiased;
+    background-image: radial-gradient(60rem 26rem at 50% -10rem, rgba(129,140,248,0.09), transparent 70%);
+    background-attachment: fixed;
+  }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
+
+  .layout { display: grid; grid-template-columns: 268px minmax(0, 1fr); min-height: 100vh; }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--bd); } }
+
+  /* 左側專案導覽列 */
+  .sidebar {
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    background: rgba(12,12,16,0.92); backdrop-filter: blur(14px);
+    border-right: 1px solid var(--bd); padding: 20px 14px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .sb-brand { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
+  .sb-mark {
+    width: 28px; height: 28px; border-radius: 7px; background: var(--t1); color: var(--bg);
+    display: grid; place-items: center; font-weight: 800; font-size: 12px;
+  }
+  .sb-search {
+    width: 100%; background: var(--bg); border: 1px solid var(--bd); color: var(--t1);
+    border-radius: 8px; padding: 7px 10px; font-size: 12.5px; outline: none;
+  }
+  .sb-search:focus { border-color: var(--acc); }
+  .sb-filters { display: flex; gap: 4px; flex-wrap: wrap; }
+  .chip {
+    background: transparent; border: 1px solid var(--bd); color: var(--t3);
+    border-radius: 99px; padding: 3px 9px; font-size: 11px; cursor: pointer; transition: all 140ms ease;
+  }
+  .chip:hover { color: var(--t1); border-color: var(--bd2); }
+  .chip.active { background: rgba(129,140,248,0.16); color: #e0e7ff; border-color: rgba(129,140,248,0.45); }
+  .sb-nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 8px;
+    color: var(--t2); text-decoration: none; font-size: 12.5px; border: 1px solid transparent;
+    transition: all 140ms ease;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.04); color: var(--t1); }
+  .nav-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .sb-foot { margin-top: auto; padding: 10px 6px 0; border-top: 1px solid var(--bd); font-size: 11px; color: var(--t3); }
+
+  /* 主內容區 */
+  .main { max-width: 1040px; width: 100%; margin: 0 auto; padding: 32px 32px 72px; display: flex; flex-direction: column; gap: 28px; }
+  .hero { display: flex; flex-direction: column; gap: 16px; }
+  .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: nowrap; }
+  .hero-top > div:first-child { min-width: 0; flex: 1; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; flex-shrink: 0; justify-content: flex-end; }
+  @media (max-width: 860px) { .hero-top { flex-wrap: wrap; } }
+  .eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--acc); font-weight: 600; }
+  h1 { margin: 4px 0 6px; font-size: 26px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.25; }
+  .sub { margin: 0; color: var(--t2); max-width: 680px; line-height: 1.72; }
+  .btn {
+    background: var(--s2); color: var(--t2); border: 1px solid var(--bd); border-radius: 8px;
+    padding: 7px 13px; font-size: 12px; font-weight: 500; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px; transition: all 140ms ease;
+  }
+  .btn:hover { background: var(--s3); color: var(--t1); border-color: var(--bd2); }
+  .btn.primary { background: var(--t1); color: var(--bg); border-color: var(--t1); font-weight: 600; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi {
+    background: var(--s1); border: 1px solid var(--bd); border-radius: 12px; padding: 14px 16px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .kpi-lbl { font-size: 11px; color: var(--t3); text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi-val { font-size: 19px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 11.5px; color: var(--t3); margin-top: 2px; }
+
+  /* 專案歷程卡片 */
+  .proj-card {
+    background: var(--s1); border: 1px solid var(--bd); border-radius: 14px;
+    padding: 24px 26px; display: flex; flex-direction: column; gap: 18px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), 0 16px 40px rgba(0,0,0,0.38);
+  }
+  .proj-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--bd); padding-bottom: 14px; }
+  .proj-title-wrap { display: flex; align-items: center; gap: 10px; }
+  .proj-bar { width: 4px; height: 24px; border-radius: 99px; }
+  .proj-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.015em; }
+  .proj-path { font-family: var(--oc-font-mono, Consolas, monospace); font-size: 11.5px; color: var(--t3); margin-top: 4px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 99px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--bd); color: var(--t2); white-space: nowrap;
+  }
+  .badge.active { color: #6ee7b7; background: rgba(52,211,153,0.1); border-color: rgba(52,211,153,0.3); }
+  .badge.paused { color: #d8b4fe; background: rgba(168,85,247,0.12); border-color: rgba(168,85,247,0.3); }
+  .badge.reference { color: #7dd3fc; background: rgba(56,189,248,0.1); border-color: rgba(56,189,248,0.3); }
+
+  .sec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 760px) { .sec-grid { grid-template-columns: 1fr; } }
+  .box {
+    background: var(--s2); border: 1px solid var(--bd); border-radius: 10px; padding: 14px 16px;
+  }
+  .box h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--t3); }
+  .box ul { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 6px; color: var(--t2); }
+
+  .bugs { display: flex; flex-direction: column; gap: 10px; }
+  .bug-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    background: rgba(9,9,11,0.55); border: 1px solid var(--bd); border-radius: 10px; padding: 12px 14px;
+  }
+  @media (max-width: 760px) { .bug-row { grid-template-columns: 1fr; } }
+  .bug-p { border-left: 2px solid var(--err); padding-left: 10px; color: var(--t2); font-size: 12.5px; }
+  .bug-f { border-left: 2px solid var(--ok); padding-left: 10px; color: var(--t1); font-size: 12.5px; }
+  .bug-tag { display: block; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+
+  .summary-box {
+    background: linear-gradient(135deg, rgba(129,140,248,0.1), rgba(16,16,20,0.6));
+    border: 1px solid rgba(129,140,248,0.28); border-radius: 10px; padding: 13px 16px; color: var(--t1);
+  }
+
+  /* 即時 Git 版本時間線 */
+  .timeline { display: flex; flex-direction: column; gap: 8px; }
+  .commit-row {
+    display: flex; align-items: baseline; gap: 10px; padding: 8px 12px;
+    background: var(--s2); border: 1px solid var(--bd); border-radius: 8px; font-size: 12.5px;
+  }
+  .c-hash { font-family: var(--oc-font-mono, Consolas, monospace); color: var(--acc); font-size: 11.5px; flex-shrink: 0; }
+  .c-date { font-family: var(--oc-font-mono, Consolas, monospace); color: var(--t3); font-size: 11px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .c-repo { font-size: 10.5px; padding: 1px 7px; border-radius: 99px; background: rgba(255,255,255,0.05); color: var(--t3); flex-shrink: 0; }
+  .c-msg { color: var(--t1); flex: 1; }
+  .c-tag { font-size: 10.5px; color: #6ee7b7; background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.3); padding: 1px 7px; border-radius: 99px; margin-left: 6px; }
+  .skills-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .skill-pill {
+    font-size: 11.5px; padding: 3px 10px; border-radius: 99px;
+    background: rgba(129,140,248,0.1); border: 1px solid rgba(129,140,248,0.28); color: #e0e7ff;
+  }
+  .stack-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .stack-pill {
+    font-family: var(--oc-font-mono, Consolas, monospace); font-size: 10.5px; padding: 2px 8px;
+    border-radius: 6px; background: rgba(255,255,255,0.04); border: 1px solid var(--bd); color: var(--t2);
+  }
+
+  /* 履歷 PDF 列印模式（一鍵輸出面試用作品集 PDF） */
+  @media print {
+    body { background: #fff !important; color: #111827 !important; font-size: 11.5px; }
+    .sidebar, .actions { display: none !important; }
+    .layout { display: block !important; }
+    .main { max-width: 100% !important; padding: 0 !important; gap: 14px !important; }
+    .kpi, .proj-card, .box, .bug-row, .commit-row, .summary-box {
+      background: #fff !important; color: #111827 !important;
+      border-color: #d1d5db !important; box-shadow: none !important;
+      break-inside: avoid;
+    }
+    .proj-title, h1, .kpi-val, .c-msg, .bug-f { color: #111827 !important; }
+    .sub, .box ul, .bug-p, .proj-path, .kpi-lbl, .kpi-sub, .c-date { color: #4b5563 !important; }
+    .skill-pill, .stack-pill, .badge { background: #f3f4f6 !important; color: #1f2937 !important; border-color: #d1d5db !important; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-mark">DF</div>
+      <div>
+        <div style="font-weight:700;font-size:13.5px">專案歷程總覽</div>
+        <div style="font-size:11px;color:var(--t3)">Obsidian Craft v2 · 自動同步</div>
+      </div>
+    </div>
+    <input id="searchInput" class="sb-search" placeholder="搜尋專案、問題或解法…" />
+    <div class="sb-filters">
+      <button class="chip active" data-st="all">全部</button>
+      <button class="chip" data-st="active">運作中</button>
+      <button class="chip" data-st="paused">凍結中</button>
+      <button class="chip" data-st="reference">資產庫</button>
+    </div>
+    <nav id="sbNav" class="sb-nav"></nav>
+    <div class="sb-foot">
+      <div>同步機制：即時讀取 Git 歷史 ＋ post-commit 自動匯出離線檔</div>
+      <div id="sbSyncAt" style="margin-top:4px;font-variant-numeric:tabular-nums">載入中…</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow" id="pageRole">AI Systems &amp; Local-First Desktop Engineer</div>
+          <h1 id="pageTitle">載入中…</h1>
+          <p id="pageSub" class="sub"></p>
+          <div id="skillsRow" class="skills-row"></div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" onclick="window.print()">匯出 PDF 履歷</button>
+          <button class="btn" id="btnModeToggle" onclick="toggleResumeMode()">履歷脫敏模式：開</button>
+          <button class="btn" id="btnSyncLive" onclick="loadChronicle(true)">即時同步</button>
+          <a class="btn" href="/_hub/" id="btnBackHub">返回啟動中心</a>
+        </div>
+      </div>
+      <div class="kpis" id="kpiStrip"></div>
+    </header>
+
+    <section id="projectsContainer" style="display:flex;flex-direction:column;gap:22px"></section>
+
+    <section class="proj-card" id="sec-git-timeline">
+      <div class="proj-head">
+        <div class="proj-title-wrap">
+          <div class="proj-bar" style="background:var(--acc)"></div>
+          <div>
+            <h2 class="proj-title">即時 Git 版本演進時間線（自動同步）</h2>
+            <div class="proj-path">每次執行 git commit 後由 post-commit hook 自動同步至此頁與離線版 HTML</div>
+          </div>
+        </div>
+        <div id="tagPills" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      </div>
+      <div id="commitTimeline" class="timeline"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+let _DATA = null;
+let _FILTER = 'all';
+let _RESUME_MODE = true;
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function toggleResumeMode() {
+  _RESUME_MODE = !_RESUME_MODE;
+  const b = document.getElementById('btnModeToggle');
+  if (b) b.textContent = _RESUME_MODE ? '履歷脫敏模式：開' : '本機工程模式：開';
+  renderAll();
+}
+
+async function loadChronicle(forceLive = false) {
+  const isFile = location.protocol === 'file:';
+  if (isFile) {
+    document.getElementById('btnBackHub').style.display = 'none';
+    document.getElementById('btnSyncLive').style.display = 'none';
+  }
+  if (!forceLive && window.__CHRONICLE_PRELOAD__ && isFile) {
+    _DATA = window.__CHRONICLE_PRELOAD__;
+    renderAll();
+    return;
+  }
+  try {
+    const r = await fetch('/_hub/api/chronicle/live');
+    if (r.ok) {
+      _DATA = await r.json();
+      renderAll();
+      return;
+    }
+  } catch (_) {}
+  if (window.__CHRONICLE_PRELOAD__) {
+    _DATA = window.__CHRONICLE_PRELOAD__;
+    renderAll();
+  }
+}
+
+function renderAll() {
+  if (!_DATA) return;
+  const prof = _DATA.profile || {};
+  document.getElementById('pageRole').textContent = prof.role || 'AI Systems & Local-First Desktop Engineer';
+  document.getElementById('pageTitle').textContent = _DATA.title || '全專案工程歷程總覽';
+  document.getElementById('pageSub').textContent = _DATA.subtitle || '';
+  document.getElementById('skillsRow').innerHTML = (prof.core_skills || []).map(s => `<span class="skill-pill">${esc(s)}</span>`).join('');
+  document.getElementById('sbSyncAt').textContent = '最後同步：' + (_DATA.synced_at || '');
+
+  const live = _DATA.live || {};
+  const projs = _DATA.projects || [];
+  const highlights = prof.highlights || [];
+  if (_RESUME_MODE && highlights.length) {
+    document.getElementById('kpiStrip').innerHTML = highlights.map(h => `
+      <div class="kpi"><div class="kpi-lbl">${esc(h.label)}</div><div class="kpi-val">${esc(h.value)}</div><div class="kpi-sub">${esc(h.sub)}</div></div>
+    `).join('');
+  } else {
+    const activeCnt = projs.filter(p => p.status === 'active').length;
+    const bugCnt = projs.reduce((a, p) => a + (p.issues_and_fixes || []).length, 0);
+    const bak = live.backup || {};
+    document.getElementById('kpiStrip').innerHTML = `
+      <div class="kpi"><div class="kpi-lbl">建檔專案</div><div class="kpi-val">${projs.length} 項</div><div class="kpi-sub">${activeCnt} 項活躍運作中</div></div>
+      <div class="kpi"><div class="kpi-lbl">已根治問題紀錄</div><div class="kpi-val">${bugCnt} 筆</div><div class="kpi-sub">含根因分析與防線</div></div>
+      <div class="kpi"><div class="kpi-lbl">背景錯誤日誌</div><div class="kpi-val" style="color:${(live.hub_errors_kb||0)===0?'var(--ok)':'var(--warn)'}">${live.hub_errors_kb ?? 0} KB</div><div class="kpi-sub">本機大模型：${live.local_brain_enabled ? '開啟' : '安全關閉'}</div></div>
+      <div class="kpi"><div class="kpi-lbl">最新加密快照</div><div class="kpi-val">${bak.exists ? (bak.size_kb + ' KB') : '待建立'}</div><div class="kpi-sub">${bak.exists ? ('SHA256 ' + bak.sha256_short + '…') : '可由 Ctrl+K 建立'}</div></div>
+    `;
+  }
+
+  const kw = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  const filtered = projs.filter(p => {
+    if (_FILTER !== 'all' && p.status !== _FILTER) return false;
+    if (!kw) return true;
+    return JSON.stringify(p).toLowerCase().includes(kw);
+  });
+
+  document.getElementById('sbNav').innerHTML = filtered.map(p => `
+    <a class="nav-item" href="#proj-${esc(p.id)}">
+      <span class="nav-dot" style="background:${esc(p.accent || '#818cf8')}"></span>
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span>
+    </a>
+  `).join('') + `<a class="nav-item" href="#sec-git-timeline"><span class="nav-dot" style="background:var(--acc)"></span><span>即時 Git 時間線</span></a>`;
+
+  document.getElementById('projectsContainer').innerHTML = filtered.map(p => `
+    <article class="proj-card" id="proj-${esc(p.id)}">
+      <div class="proj-head">
+        <div class="proj-title-wrap">
+          <div class="proj-bar" style="background:${esc(p.accent || '#818cf8')}"></div>
+          <div>
+            <h2 class="proj-title">${esc(p.name)}</h2>
+            <div class="proj-path">${esc(_RESUME_MODE ? (p.public_scope || '') : (p.path || ''))}</div>
+            <div class="stack-row">${(p.tech_stack || []).map(t => `<span class="stack-pill">${esc(t)}</span>`).join('')}</div>
+          </div>
+        </div>
+        <span class="badge ${esc(p.status || '')}">${esc(p.badge || p.status)}</span>
+      </div>
+
+      <div class="sec-grid">
+        <div class="box">
+          <h3>一、初步計畫與目標</h3>
+          <ul>${(p.initial_plan || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        </div>
+        <div class="box">
+          <h3>二、實際落地架構與方案</h3>
+          <ul>${(p.landing_solution || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--t3);margin-bottom:8px">三、遇到的問題與根因解法</div>
+        <div class="bugs">
+          ${(p.issues_and_fixes || []).map(b => `
+            <div class="bug-row">
+              <div class="bug-p"><span class="bug-tag" style="color:var(--err)">遇到問題</span>${esc(b.problem)}</div>
+              <div class="bug-f"><span class="bug-tag" style="color:var(--ok)">根治方案</span>${esc(b.fix)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="summary-box">
+        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--acc);margin-bottom:4px">四、實績總結</div>
+        <div>${esc(p.summary || '')}</div>
+      </div>
+
+      <div class="box">
+        <h3>五、未來演進規劃</h3>
+        <ul>${(p.roadmap || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      </div>
+    </article>
+  `).join('');
+
+  const tags = Object.values(live.tags || {}).flat().slice(0, 6);
+  document.getElementById('tagPills').innerHTML = tags.map(t => `<span class="badge active">${esc(t)}</span>`).join('');
+  document.getElementById('commitTimeline').innerHTML = (live.commits || []).map(c => {
+    const tagMatch = (c.refs || '').match(/tag:\s*([^,]+)/);
+    const tagBadge = tagMatch ? `<span class="c-tag">${esc(tagMatch[1].trim())}</span>` : '';
+    return `
+      <div class="commit-row">
+        <span class="c-hash">${esc(c.hash)}</span>
+        <span class="c-date">${esc(c.date)}</span>
+        <span class="c-repo">${esc(c.repo)}</span>
+        <span class="c-msg">${esc(c.subject)}${tagBadge}</span>
+      </div>
+    `;
+  }).join('') || '<div style="color:var(--t3)">尚無 Git 紀錄</div>';
+}
+
+document.querySelectorAll('.chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    _FILTER = btn.dataset.st || 'all';
+    renderAll();
+  });
+});
+document.getElementById('searchInput').addEventListener('input', renderAll);
+
+loadChronicle(false);
+</script>
+</body>
+</html>

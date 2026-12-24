@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大肥魚啟動中心</title>
+<link rel="stylesheet" href="/_hub/tokens.css">
+<style>
+  :root {
+    /* Obsidian Craft Design System — 90% 中性深邃 / 8% 微層次 / 2% 高雅焦點 */
+    --bg: #09090b;
+    --surface-1: #101014;
+    --surface-2: #16161b;
+    --surface-3: #1e1e25;
+    --border: rgba(255, 255, 255, 0.065);
+    --border-hover: rgba(255, 255, 255, 0.14);
+    --text: #f4f4f5;
+    --text-2: #a1a1aa;
+    --text-3: #71717a;
+    --accent: #818cf8;
+    --accent-bg: rgba(129, 140, 248, 0.12);
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --err: #f87171;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "Inter", "Segoe UI", "Microsoft JhengHei UI", system-ui, sans-serif;
+    font-size: 13px; line-height: 1.5; letter-spacing: 0.01em;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.24); }
+  svg.ico { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  .app { display: flex; flex-direction: column; height: 100vh; }
+
+  /* 48px 極簡頂部導覽列：無花俏漸層、無多餘框線 */
+  .topbar {
+    height: 48px; flex: 0 0 48px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; gap: 16px; z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 13.5px; color: var(--text); white-space: nowrap; }
+  .brand-mark {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: var(--text); color: var(--bg);
+    display: grid; place-items: center; font-weight: 800; font-size: 12px;
+  }
+  .status-dot {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; color: var(--text-3); padding: 2px 8px;
+    border-radius: 99px; background: var(--surface-1); border: 1px solid var(--border);
+  }
+  .status-dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); }
+  .status-dot.ok { color: var(--text-2); }
+  .status-dot.ok::before { background: var(--ok); }
+  .status-dot.err { color: var(--err); }
+  .status-dot.err::before { background: var(--err); }
+
+  /* 乾淨底線式分頁導覽 */
+  .tabs { display: flex; align-items: center; gap: 4px; height: 100%; }
+  .tab {
+    position: relative; height: 100%; background: transparent; border: 0;
+    color: var(--text-3); padding: 0 14px; cursor: pointer;
+    font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 7px;
+    transition: color .15s; white-space: nowrap;
+  }
+  .tab:hover { color: var(--text-2); }
+  .tab.active { color: var(--text); font-weight: 600; }
+  .tab.active::after {
+    content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px;
+    background: var(--text); border-radius: 2px 2px 0 0;
+  }
+
+  .top-right { display: flex; align-items: center; gap: 8px; }
+
+  /* 統一精簡按鈕系統：預設幽靈框、Primary 為高雅純白實心、Danger 為克制紅框 */
+  .btn {
+    background: var(--surface-2); color: var(--text-2);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 6px 12px; font-size: 12.5px; font-weight: 500;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background .14s, color .14s, border-color .14s; white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-3); color: var(--text); border-color: var(--border-hover); }
+  .btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+  .btn.primary:hover { background: #e4e4e7; color: #09090b; }
+  .btn.accent { background: var(--accent-bg); color: #c7d2fe; border-color: rgba(129,140,248,.35); }
+  .btn.accent:hover { background: rgba(129,140,248,.22); color: #fff; }
+  .btn.danger { background: transparent; color: var(--err); border-color: rgba(248,113,113,.28); }
+  .btn.danger:hover { background: rgba(248,113,113,.1); border-color: rgba(248,113,113,.5); }
+  .btn.active-pill { background: var(--accent-bg); color: #fff; border-color: rgba(129,140,248,.5); }
+  .btn.icon-only { padding: 6px 8px; }
+
+  .main { flex: 1; position: relative; overflow: hidden; }
+  .pane { position: absolute; inset: 0; display: none; overflow: auto; }
+  .pane.active { display: block; }
+  .pane.pane-core { overflow: hidden; }
+  #coreFrame { width: 100%; height: 100%; border: 0; background: var(--bg); display: block; }
+  .core-offline {
+    height: 100%; display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; text-align: center; padding: 32px;
+  }
+
+  /* 內頁容器：寬敞留白與清楚層級 */
+  .wrap { max-width: 980px; margin: 0 auto; padding: 28px 28px 56px; display: flex; flex-direction: column; gap: 20px; }
+  .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .sec-title { font-size: 14px; font-weight: 600; color: var(--text); margin: 0; letter-spacing: -0.01em; }
+  .muted { color: var(--text-3); font-size: 12px; }
+  .card {
+    background: var(--surface-1); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px;
+  }
+  .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+  .kpi {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .kpi-label { font-size: 11.5px; color: var(--text-3); font-weight: 500; }
+  .kpi-val { font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+  .kpi-sub { font-size: 11px; color: var(--text-3); }
+
+  input[type="text"], select {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 10px; font-size: 12.5px; outline: none;
+    transition: border-color .14s;
+  }
+  input[type="text"]:focus, select:focus { border-color: var(--accent); }
+
+  /* 潮汐剪輯台：極薄單行控制條 + 全滿版 NLE 畫布 */
+  .studio-shell {
+    height: 100%; display: flex; flex-direction: column; background: var(--bg);
+  }
+  .studio-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 7px 14px; background: var(--surface-1); border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .adv-drawer {
+    display: none; padding: 12px 14px; background: var(--surface-1);
+    border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .adv-drawer.open { display: block; }
+  .opt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .opt-tile {
+    display: flex; align-items: center; gap: 7px; padding: 7px 10px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 7px;
+    font-size: 12px; color: var(--text-2); cursor: pointer;
+  }
+  .opt-tile input { accent-color: var(--accent); }
+  .progress-wrap {
+    padding: 8px 14px; background: var(--surface-1); border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .progress-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+  .progress-rail { height: 4px; background: var(--surface-3); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width .25s ease; }
+  .prog-steps { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+  .prog-step {
+    font-size: 11px; color: var(--text-3); padding: 2px 8px; border-radius: 99px;
+    border: 1px solid var(--border); background: var(--bg); transition: all .2s;
+  }
+  .prog-step.done { color: var(--ok); border-color: rgba(52,211,153,.35); background: rgba(52,211,153,.08); }
+  .prog-step.cur { color: #fff; border-color: var(--accent); background: var(--accent-bg); font-weight: 600; }
+
+  /* 拖放即剪覆蓋層 */
+  .drop-overlay {
+    display: none; position: absolute; inset: 12px; z-index: 60;
+    background: rgba(9, 9, 11, 0.86); backdrop-filter: blur(10px);
+    border: 1.5px dashed var(--accent); border-radius: 14px;
+    flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    pointer-events: none;
+  }
+  .drop-overlay.show { display: flex; }
+
+  /* Ctrl+K 浮動指揮面板（Raycast / Linear 標準） */
+  .cmd-bg {
+    display: none; position: fixed; inset: 0; z-index: 95;
+    background: rgba(0, 0, 0, 0.64); backdrop-filter: blur(10px);
+    align-items: flex-start; justify-content: center; padding-top: 13vh;
+  }
+  .cmd-bg.open { display: flex; }
+  .cmd-card {
+    width: min(560px, calc(100vw - 32px));
+    background: rgba(20, 20, 25, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-top-color: rgba(255, 255, 255, 0.22);
+    border-radius: 14px; overflow: hidden;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78);
+  }
+  .cmd-input-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 13px 16px; border-bottom: 1px solid var(--border);
+  }
+  .cmd-input {
+    flex: 1; background: transparent; border: 0; color: var(--text);
+    font-size: 14px; outline: none;
+  }
+  .cmd-input::placeholder { color: var(--text-3); }
+  .cmd-list { max-height: 340px; overflow-y: auto; padding: 6px; }
+  .cmd-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 9px 12px; border-radius: 8px; cursor: pointer; color: var(--text-2);
+    transition: background .1s, color .1s;
+  }
+  .cmd-item:hover, .cmd-item.sel { background: var(--accent-bg); color: var(--text); }
+  .cmd-item-sub { font-size: 11.5px; color: var(--text-3); }
+  .cmd-kbd {
+    font-family: Consolas, monospace; font-size: 10.5px; color: var(--text-3);
+    background: rgba(255,255,255,.05); border: 1px solid var(--border);
+    padding: 1px 6px; border-radius: 5px; white-space: nowrap;
+  }
+  .cmd-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 14px; border-top: 1px solid var(--border);
+    font-size: 11px; color: var(--text-3); background: rgba(9,9,11,.5);
+  }
+
+  /* 非侵入式右下角主動行動膠囊（Action Pill） */
+  .pill-stack {
+    position: fixed; right: 18px; bottom: 18px; z-index: 90;
+    display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+    pointer-events: none;
+  }
+  .action-pill {
+    pointer-events: auto; display: flex; align-items: center; gap: 10px;
+    background: rgba(22, 22, 28, 0.94); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12); border-top-color: rgba(255, 255, 255, 0.2);
+    border-radius: 12px; padding: 10px 14px; min-width: 260px; max-width: 390px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+    animation: pillIn .2s ease-out;
+  }
+  .action-pill.ok { border-left: 3px solid var(--ok); }
+  .action-pill.warn { border-left: 3px solid var(--warn); }
+  .action-pill.accent { border-left: 3px solid var(--accent); }
+  @keyframes pillIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .logbox {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; font-family: Consolas, monospace; font-size: 12px;
+    color: var(--text-2); white-space: pre-wrap; max-height: 220px; overflow: auto;
+  }
+
+  /* 彈窗與提示 */
+  .modal-bg {
+    display: none; position: fixed; inset: 0; z-index: 80;
+    background: rgba(0,0,0,.72); backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-card {
+    width: 100%; max-width: 500px; background: var(--surface-1);
+    border: 1px solid var(--border-hover); border-radius: 14px;
+    padding: 22px 24px; box-shadow: 0 24px 64px rgba(0,0,0,.7);
+  }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--surface-3); color: var(--text); border: 1px solid var(--border-hover);
+    padding: 8px 16px; border-radius: 99px; font-size: 12.5px; display: none; z-index: 99;
+    box-shadow: 0 12px 32px rgba(0,0,0,.5);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">DF</div>
+      <span>大肥魚</span>
+      <span id="coreBadge" class="status-dot">檢查中</span>
+      <button id="hwTelemetry" class="status-dot" style="cursor:pointer;font-family:Consolas,monospace;font-size:11px;display:none" onclick="document.querySelector('.tab[data-tab=&quot;services&quot;]')?.click()" title="即時硬體遙測（點擊查看詳情）"></button>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="core">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        控制台
+      </button>
+      <button class="tab" data-tab="video">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>
+        潮汐剪輯台
+      </button>
+      <button class="tab" data-tab="dst">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 2c1 4 4 6 4 10a4 4 0 1 1-8 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3-1-5 0-8z"/></svg>
+        飢荒夥伴
+      </button>
+      <button class="tab" data-tab="services">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+        系統與顯卡
+      </button>
+    </nav>
+
+    <div class="top-right">
+      <div id="ctxHints" style="display:flex;gap:6px;align-items:center"></div>
+      <button class="btn" onclick="openCmdPalette()" title="開啟全域指令面板 (Ctrl+K)" style="gap:8px;padding:5px 10px">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span style="color:var(--text-3);font-size:11.5px">指令</span>
+        <span class="cmd-kbd">Ctrl K</span>
+      </button>
+      <button id="btnEchoCard" class="btn" onclick="openEchoModal()">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        收工卡
+      </button>
+      <button class="btn icon-only" onclick="reloadCore()" title="重新整理目前分頁">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- 1. 大肥魚控制台 -->
+    <section id="pane-core" class="pane pane-core active">
+      <iframe id="coreFrame" src="/"></iframe>
+      <div id="coreOffline" class="core-offline">
+        <div style="font-size:16px;font-weight:600">大肥魚核心目前未啟動</div>
+        <div class="muted">啟動核心後將自動載入完整對話與記憶控制台</div>
+        <button class="btn primary" onclick="svc('start_core')">啟動大肥魚核心</button>
+      </div>
+    </section>
+
+    <!-- 2. 潮汐剪輯台 (DFY Cut Studio) -->
+    <section id="pane-video" class="pane">
+      <div id="dropOverlay" class="drop-overlay">
+        <svg class="ico" style="width:30px;height:30px;color:var(--accent)" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+        <div style="font-size:15px;font-weight:600;color:var(--text)">放開滑鼠即可匯入影片至待剪原檔</div>
+        <div class="muted">支援 MP4 / MKV / MOV / AVI / WEBM，匯入後可直接一鍵自動剪片</div>
+      </div>
+      <div class="studio-shell">
+        <div class="studio-bar">
+          <input type="text" id="videoPath" placeholder="選擇影片或將原片放入 <DFY_HOME>剪片工作室\待剪原檔" style="flex:1;min-width:220px">
+          <button class="btn" onclick="pickVideo()">選取影片</button>
+          <select id="vProfile" title="影片題材">
+            <option value="auto">自動辨識題材</option>
+            <option value="fps">FPS / 動作遊戲</option>
+            <option value="vlog">Vlog / 聊天</option>
+            <option value="tutorial">教學 / 簡報</option>
+          </select>
+          <button class="btn" onclick="applyVideoPreset('fps60')" title="FPS 60秒爆剪：高光推鏡＋去冷場＋9:16短片">FPS 60s</button>
+          <button class="btn" onclick="applyVideoPreset('story')" title="精華故事版：完整敘事＋動態字幕">精華故事</button>
+          <button class="btn" onclick="applyVideoPreset('shorts')" title="9:16 短影音快剪：純高光＋硬字幕">短影音</button>
+          <button class="btn primary" id="btnCutMain" onclick="startVideoCut()">開始自動剪片</button>
+          <button class="btn danger" id="btnCutStop" style="display:none" onclick="stopVideoCut()">停止剪片</button>
+          <button class="btn" onclick="document.getElementById('advDrawer').classList.toggle('open')">進階設定</button>
+          <button class="btn icon-only" onclick="document.getElementById('prStudioFrame').contentWindow.location.reload()" title="重新載入剪輯台">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+        </div>
+
+        <div id="advDrawer" class="adv-drawer">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <input type="text" id="directorPrompt" placeholder="導演指令（選填，例如：剪成 60 秒快節奏、只留高潮與爆笑）" style="flex:1;min-width:240px">
+            <button class="btn" onclick="setDirectorPreset('剪成 60 秒快節奏，過場加速，高潮加慢動作')">60秒緊湊</button>
+            <button class="btn" onclick="setDirectorPreset('只留精彩高潮與爆笑，過場快轉')">純高光</button>
+            <button class="btn" onclick="setDirectorPreset('完整故事線，保留互動對話，不要花字')">完整敘事</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <button class="btn active-pill" id="vModeDigest" onclick="setVideoMode(12)">智慧精華</button>
+              <button class="btn" id="vModeFull" onclick="setVideoMode(0)">全片去冷場</button>
+              <span id="watchBadge" class="status-dot">未監控</span>
+              <span id="watchMeta" class="muted">待剪原檔：<b id="kpiInbox">0</b> 支</span>
+              <button class="btn" onclick="toggleVideoWatch(true)">開啟丟片監控</button>
+              <button class="btn danger" onclick="toggleVideoWatch(false)">停止監控</button>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn" onclick="svc('open_video_inbox')">待剪夾</button>
+              <button class="btn" onclick="svc('open_video_out')">成品夾</button>
+              <button class="btn" onclick="svc('open_video_bgm')">配樂庫</button>
+              <button class="btn" onclick="svc('open_video_sfx')">音效庫</button>
+            </div>
+          </div>
+          <div class="opt-grid">
+            <label class="opt-tile"><input type="checkbox" id="vVlm" checked><span>MiniCPM-V 多幀深度看片</span></label>
+            <label class="opt-tile"><input type="checkbox" id="vSkipLobby" checked><span>自動剔除大廳與冷場</span></label>
+            <label class="opt-tile"><input type="checkbox" id="vNorm" checked><span>音訊 -14 LUFS 標準化</span></label>
+            <label class="opt-tile"><input type="checkbox" id="vShorts" checked><span>輸出 9:16 豎屏短片</span></label>
+            <label class="opt-tile"><input type="checkbox" id="vThumbs" checked><span>產出 3 張高清晰封面</span></label>
+            <label class="opt-tile"><input type="checkbox" id="vBurn"><span>燒錄繁中硬字幕</span></label>
+          </div>
+          <div id="videoLog" class="muted" style="margin-top:8px;white-space:pre-wrap"></div>
+        </div>
+
+        <div id="progCard" class="progress-wrap" style="display:none">
+          <div class="progress-head">
+            <span id="progStage">準備中…</span>
+            <span id="progPct" style="color:var(--accent)">0%</span>
+          </div>
+          <div class="progress-rail"><div id="progFill" class="progress-fill"></div></div>
+          <div id="progSteps" class="prog-steps">
+            <span class="prog-step" data-s="1">1 轉錄</span>
+            <span class="prog-step" data-s="2">2 視覺導演</span>
+            <span class="prog-step" data-s="3">3 選段</span>
+            <span class="prog-step" data-s="4">4 字幕</span>
+            <span class="prog-step" data-s="5">5 渲染</span>
+            <span class="prog-step" data-s="6">6 審片</span>
+          </div>
+          <div id="progDetail" class="muted" style="margin-top:4px"></div>
+        </div>
+
+        <iframe id="prStudioFrame" src="/_hub/studio" style="width:100%;flex:1;border:0;background:var(--bg)"></iframe>
+      </div>
+    </section>
+
+    <!-- 3. 飢荒夥伴 -->
+    <section id="pane-dst" class="pane">
+      <div class="wrap">
+        <div class="card">
+          <div class="sec-head">
+            <div>
+              <h2 class="sec-title">飢荒聯機版・DFY Assistant伴遊系統</h2>
+              <div class="muted">本機 Bridge 與遊戲 Mod 同步、手札審核</div>
+            </div>
+          </div>
+          <div class="grid4">
+            <button class="btn primary" onclick="svc('dst_start_bridge')">啟動飢荒 Bridge</button>
+            <button class="btn" onclick="svc('dst_install_mod')">同步 Mod 到遊戲</button>
+            <button class="btn" onclick="svc('dst_review_notes')">審核飢荒手札</button>
+            <button class="btn" onclick="svc('open_dst_dir')">開啟專案資料夾</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 系統與顯卡 -->
+    <section id="pane-services" class="pane">
+      <div class="wrap">
+        <!-- DFY Flow Macros Live Bento 實戰指揮艙 -->
+        <div class="card" id="bentoMacrosCard" style="margin-bottom:14px">
+          <div class="sec-head" style="margin-bottom:12px">
+            <div>
+              <h2 style="margin:0;font-size:15px">⚡ DFY 實戰情境指揮艙（Flow Macros）</h2>
+              <p class="muted" style="margin:3px 0 0;font-size:12px">一鍵串聯時光膠囊、EcoQoS 護盾、履歷同步與唯讀健檢（0 顯存・絕不刪檔）</p>
+            </div>
+            <button class="btn" onclick="openCmdPalette()" style="font-size:11.5px">更多指令 Ctrl+K</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">
+            <button class="btn" onclick="runFlowMacro('morning_boot')" style="justify-content:flex-start;padding:11px 13px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:3px;height:auto">
+              <span style="font-weight:600;color:var(--oc-text-1)">☀️ 晨間一鍵開工</span>
+              <span class="muted" style="font-size:11.5px">讀進化戰報・還原時光膠囊・系統總覽</span>
+            </button>
+            <button class="btn" onclick="runFlowMacro('pre_game_shield')" style="justify-content:flex-start;padding:11px 13px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:3px;height:auto">
+              <span style="font-weight:600;color:var(--oc-text-1)">🎮 遊戲一鍵護盾</span>
+              <span class="muted" style="font-size:11.5px">封存工作現場・全背景壓入 EcoQoS</span>
+            </button>
+            <button class="btn" onclick="runFlowMacro('interview_prep')" style="justify-content:flex-start;padding:11px 13px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:3px;height:auto">
+              <span style="font-weight:600;color:var(--oc-text-1)">🎯 面試一鍵備戰</span>
+              <span class="muted" style="font-size:11.5px">產出 STAR 戰果週報・同步履歷發佈站</span>
+            </button>
+            <button class="btn" onclick="runFlowMacro('deep_cleanup_audit')" style="justify-content:flex-start;padding:11px 13px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:3px;height:auto">
+              <span style="font-weight:600;color:var(--oc-text-1)">🛡️ 系統深度唯讀健檢</span>
+              <span class="muted" style="font-size:11.5px">SHA-256 重複大檔・建立安全快照</span>
+            </button>
+          </div>
+          <div id="macroResultBox" style="display:none;margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--oc-bg);border:1px solid var(--oc-border)"></div>
+        </div>
+
+        <!-- 顯卡排程 -->
+        <div class="card">
+          <div class="sec-head">
+            <div>
+              <h2 class="sec-title">RTX 3060 Ti 顯卡四模式排程</h2>
+              <div id="vramMeta" class="muted">讀取實體記憶體與顯卡排程狀態…</div>
+            </div>
+            <span id="vramBadge" class="status-dot ok">voice_first</span>
+          </div>
+          <div class="grid4">
+            <button class="btn" id="vm_voice_first" onclick="setVramMode('voice_first')">語音優先</button>
+            <button class="btn" id="vm_game_yield" onclick="setVramMode('game_yield')">遊戲讓路</button>
+            <button class="btn" id="vm_offline_coexist" onclick="setVramMode('offline_coexist')">離線共存</button>
+            <button class="btn" id="vm_night_workshop" onclick="setVramMode('night_workshop')">夜間工坊</button>
+          </div>
+        </div>
+
+        <!-- 本機大模型 -->
+        <div class="card">
+          <div class="sec-head">
+            <div>
+              <h2 class="sec-title">本機免費大腦 · Qwen4-35B-A3B（MTP 加速）</h2>
+              <div id="qwenMeta" class="muted">預設關閉防佔資源・僅於手動啟動時運行於 127.0.0.1:18900</div>
+            </div>
+            <span id="qwenBadge" class="status-dot">未啟動</span>
+          </div>
+          <div class="grid2">
+            <button class="btn primary" onclick="toggleQwen4(true)">啟動本機 Qwen4-A3B</button>
+            <button class="btn danger" onclick="toggleQwen4(false)">停止並釋放記憶體</button>
+          </div>
+        </div>
+
+        <!-- 今日螢幕時間卡片 -->
+        <div class="card">
+          <div class="sec-head">
+            <div>
+              <h2 class="sec-title" id="stCardTitle">今日螢幕時間與專注統計</h2>
+              <div id="stCardMeta" class="muted">純本機隱私・閒置超過 3 分鐘自動暫停</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span id="stTotalBadge" class="status-dot ok">0m</span>
+              <button class="btn" onclick="openEchoModal()">開啟完整卡片</button>
+            </div>
+          </div>
+          <div id="stBars" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+
+        <!-- 全套本機服務即時狀態 -->
+        <div class="card">
+          <div class="sec-head">
+            <div>
+              <h2 class="sec-title">本機服務即時監控與控制</h2>
+              <div class="muted" id="svcHealthTime">讀取各服務即時狀態…</div>
+            </div>
+          </div>
+          <div id="svcHealthGrid" class="grid3" style="margin-bottom:14px"></div>
+          <div class="grid3">
+            <button class="btn primary" onclick="svc('start_all')">一鍵啟動全套服務</button>
+            <button class="btn accent" onclick="svc('start_skydive')">喚起浮影指揮條 (Glance)</button>
+            <button class="btn" onclick="svc('start_pet')">啟動電腦桌寵</button>
+            <button class="btn" onclick="svc('start_phone')">手機 USB / Wi-Fi 連線</button>
+            <button class="btn" onclick="svc('open_studio_root')">開啟剪片工作室資料夾</button>
+            <button class="btn danger" onclick="svc('stop_core')">安全停止核心</button>
+          </div>
+        </div>
+
+        <!-- 每日簡報（雜誌級多來源 2 欄互動卡片牆） -->
+        <div class="card">
+          <div class="sec-head" style="margin-bottom:10px">
+            <div>
+              <h2 class="sec-title">📰 每日重點情報簡報</h2>
+              <div id="briefingMeta" class="muted">純本機多來源聚合（TechNews · iThome · 公視）・一鍵收藏知識庫或深度解讀</div>
+            </div>
+            <button class="btn primary" onclick="runBriefing()">立即更新簡報</button>
+          </div>
+          <div id="briefingFilters" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>
+          <div id="briefingBox" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px">
+            <div class="muted" style="padding:12px 0">正在載入最新重點情報…</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- 精品早安／收工海報彈窗 -->
+<div id="echoModal" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div>
+        <div id="echoTitle" style="font-size:16px;font-weight:700;color:#fff">晚安收工卡</div>
+        <div id="echoSub" class="muted">純本機隱私統計・不記錄視窗標題</div>
+      </div>
+      <button class="btn icon-only" onclick="document.getElementById('echoModal').style.display='none'">✕</button>
+    </div>
+    <div class="grid3" style="margin-bottom:16px">
+      <div class="kpi"><span class="kpi-label">今日活躍</span><span id="echoMin" class="kpi-val">0m</span></div>
+      <div class="kpi"><span class="kpi-label">創作開發專注率</span><span id="echoFocus" class="kpi-val" style="color:var(--accent)">0%</span></div>
+      <div class="kpi"><span class="kpi-label">活躍時段</span><span id="echoSpan" class="kpi-val" style="font-size:13.5px">--:--</span></div>
+    </div>
+    <div class="muted" style="margin-bottom:6px">四大類別分布</div>
+    <div id="echoCatBar" style="height:8px;border-radius:99px;overflow:hidden;display:flex;gap:2px;background:var(--bg);margin-bottom:8px"></div>
+    <div id="echoCatLegend" style="display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--text-2);margin-bottom:16px"></div>
+    <div class="muted" style="margin-bottom:6px">近 7 天活躍趨勢</div>
+    <div id="echoWeek" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:66px;align-items:end;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:16px"></div>
+    <div class="muted" style="margin-bottom:6px">今日常用軟體</div>
+    <div id="echoApps" style="display:flex;flex-direction:column;gap:7px;margin-bottom:18px"></div>
+    <div style="display:flex;justify-content:flex-end">
+      <button class="btn primary" onclick="copyEchoSummary()">複製收工摘要</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const toastEl = document.getElementById('toast');
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.style.display = 'block';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => toastEl.style.display = 'none', 2500);
+}
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('pane-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'video') {
+      refreshVideo();
+      const pf = document.getElementById('prStudioFrame');
+      if (pf && pf.contentWindow) setTimeout(() => pf.contentWindow.dispatchEvent(new Event('resize')), 60);
+    }
+    if (btn.dataset.tab === 'services') refreshVram();
+  });
+});
+
+let _lastEchoDoc = null;
+const _CAT_COLORS = {'創作開發':'#818cf8','瀏覽查資料':'#38bdf8','社交聊天':'#34d399','遊戲娛樂':'#fbbf24','其他':'#71717a'};
+
+function renderScreenTimeInto(dst) {
+  _lastEchoDoc = dst;
+  const tt = document.getElementById('stCardTitle');
+  const tm = document.getElementById('stCardMeta');
+  const tb = document.getElementById('stTotalBadge');
+  const bars = document.getElementById('stBars');
+  if (tt) tt.textContent = `${dst.card_title || '今日螢幕時間'} · 專注率 ${dst.focus_pct ?? 0}%`;
+  if (tb) tb.textContent = `${dst.total_minutes ?? 0} 分鐘`;
+  if (tm) tm.textContent = dst.first_seen ? `活躍時段 ${dst.first_seen} ～ ${dst.last_seen}（較昨日 ${(dst.delta_vs_yesterday_min>=0?'+':'')}${dst.delta_vs_yesterday_min ?? 0}m）` : '背景每 10 秒自動記錄…';
+  const appRowsHtml = (dst.top_apps || []).length ? (dst.top_apps || []).map(a => `
+    <div style="display:flex;align-items:center;gap:10px;font-size:12px">
+      <span style="width:155px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)">${a.label}</span>
+      <div style="flex:1;height:6px;background:var(--bg);border-radius:99px;overflow:hidden">
+        <div style="height:100%;width:${Math.max(4, a.pct)}%;background:${_CAT_COLORS[a.category] || '#818cf8'}"></div>
+      </div>
+      <span style="width:86px;text-align:right;color:var(--text-3);font-family:Consolas,monospace">${a.minutes}m (${a.pct}%)</span>
+    </div>`).join('') : '<div class="muted">尚無紀錄</div>';
+  if (bars) bars.innerHTML = appRowsHtml;
+
+  const et = document.getElementById('echoTitle');
+  if (et) {
+    et.textContent = `${(dst.card_title || '收工卡').replace(/^[^\u4e00-\u9fff]+/, '')} · ${dst.date || ''}`;
+    document.getElementById('echoMin').textContent = `${dst.total_minutes ?? 0}m`;
+    document.getElementById('echoFocus').textContent = `${dst.focus_pct ?? 0}%`;
+    document.getElementById('echoSpan').textContent = dst.first_seen ? `${dst.first_seen}-${dst.last_seen}` : '--:--';
+    const cats = dst.categories || [];
+    document.getElementById('echoCatBar').innerHTML = cats.map(c => `<div style="width:${Math.max(3,c.pct)}%;background:${_CAT_COLORS[c.name]||'#71717a'}"></div>`).join('');
+    document.getElementById('echoCatLegend').innerHTML = cats.map(c => `<span><b style="color:${_CAT_COLORS[c.name]||'#888'}">●</b> ${c.name} ${c.minutes}m (${c.pct}%)</span>`).join('') || '<span>尚無分類</span>';
+    const wb = dst.week_bars || [];
+    const maxW = Math.max(1, ...wb.map(x => x.minutes || 0));
+    document.getElementById('echoWeek').innerHTML = wb.map(x => `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end" title="${x.date}: ${x.minutes}m">
+        <div style="width:100%;max-width:24px;height:${Math.max(8, Math.round((x.minutes/maxW)*100))}%;border-radius:3px;background:${x.is_today?'var(--accent)':'rgba(255,255,255,.12)'}"></div>
+        <span style="font-size:10px;color:${x.is_today?'var(--text)':'var(--text-3)'};font-family:Consolas,monospace">${x.date}</span>
+      </div>`).join('');
+    document.getElementById('echoApps').innerHTML = appRowsHtml;
+  }
+}
+
+async function openEchoModal() {
+  document.getElementById('echoModal').style.display = 'flex';
+  try { renderScreenTimeInto(await (await fetch('/_hub/api/screentime/today')).json()); } catch (_) {}
+}
+
+function copyEchoSummary() {
+  if (!_lastEchoDoc) return;
+  const d = _lastEchoDoc;
+  const tops = (d.top_apps || []).slice(0, 4).map(a => `${a.label} ${a.minutes}m`).join('、');
+  const txt = `${d.card_title}（${d.date}）｜活躍 ${d.total_minutes} 分鐘（${d.first_seen}～${d.last_seen}）｜專注率 ${d.focus_pct}%｜常用：${tops}`;
+  navigator.clipboard?.writeText(txt).then(() => toast('已複製收工摘要'));
+}
+
+async function refreshVram() {
+  try {
+    const d = await (await fetch('/_hub/api/vram/status')).json();
+    document.getElementById('vramBadge').textContent = d.mode || 'voice_first';
+    document.getElementById('vramMeta').textContent =
+      `可用實體記憶體 ${d.free_ram_gb ?? '?'} GB · A3B 門檻 ≥ ${d.min_free_ram_gb_a3b ?? 14} GB · 遊戲自動讓路：${d.auto_game_yield ? '開啟' : '關閉'}`;
+    ['voice_first','game_yield','offline_coexist','night_workshop'].forEach(m => {
+      document.getElementById('vm_' + m)?.classList.toggle('active-pill', d.mode === m);
+    });
+    const dq = await (await fetch('/_hub/api/qwen4/status')).json();
+    const qb = document.getElementById('qwenBadge');
+    if (qb) {
+      qb.textContent = dq.ready ? '就緒 18900' : (dq.running ? '載入中' : '未啟動');
+      qb.className = 'status-dot ' + (dq.ready ? 'ok' : '');
+    }
+    const ds = await (await fetch('/_hub/api/services/health')).json();
+    const hg = document.getElementById('svcHealthGrid');
+    const ht = document.getElementById('svcHealthTime');
+    if (ht && ds.updated_at) ht.textContent = '更新於 ' + ds.updated_at;
+    if (hg && Array.isArray(ds.items)) {
+      hg.innerHTML = ds.items.map(it => `
+        <div class="kpi">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <span class="kpi-label">${it.name}</span>
+            <span class="status-dot ${it.alive ? 'ok' : ''}">${it.alive ? '運作中' : '待機'}</span>
+          </div>
+          <div class="kpi-sub">${it.alive ? ('RAM ' + it.ram_mb + ' MB') : '未啟動'}</div>
+        </div>`).join('');
+    }
+    renderScreenTimeInto(await (await fetch('/_hub/api/screentime/today')).json());
+    loadBriefingLatest();
+  } catch (e) {}
+}
+
+function _escHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+let _BRIEFING_DATA = null;
+let _BRIEFING_FILTER = 'ALL';
+
+function _sourceTone(src) {
+  if (src.includes('TechNews')) return { fg: '#fbbf24', bg: 'rgba(251,191,36,0.14)' };
+  if (src.includes('iThome')) return { fg: '#34d399', bg: 'rgba(52,211,153,0.14)' };
+  return { fg: '#818cf8', bg: 'rgba(129,140,248,0.16)' };
+}
+
+function setBriefingFilter(src) {
+  _BRIEFING_FILTER = src;
+  if (_BRIEFING_DATA) renderBriefingCards(_BRIEFING_DATA);
+}
+
+function renderBriefingCards(d) {
+  _BRIEFING_DATA = d;
+  const box = document.getElementById('briefingBox');
+  const meta = document.getElementById('briefingMeta');
+  const filt = document.getElementById('briefingFilters');
+  if (!box) return;
+  const allItems = Array.isArray(d && d.items) ? d.items : [];
+  if (meta && d && d.updated_at) {
+    meta.textContent = `最後更新：${d.updated_at} ・ 共 ${allItems.length} 則跨來源精選情報`;
+  }
+  if (filt) {
+    const sources = ['ALL', ...Array.from(new Set(allItems.map(i => i.source || '情報')))];
+    filt.innerHTML = sources.map(s => {
+      const active = _BRIEFING_FILTER === s;
+      const lbl = s === 'ALL' ? `全部 (${allItems.length})` : `${s} (${allItems.filter(i => (i.source || '情報') === s).length})`;
+      return `<button class="btn" style="padding:3px 10px;font-size:11.5px;border-radius:99px;${active ? 'background:var(--oc-accent-soft);color:var(--oc-text-1);border-color:var(--oc-accent)' : ''}" onclick="setBriefingFilter('${_escHtml(s)}')">${_escHtml(lbl)}</button>`;
+    }).join('');
+  }
+  const items = _BRIEFING_FILTER === 'ALL' ? allItems : allItems.filter(i => (i.source || '情報') === _BRIEFING_FILTER);
+  if (!items.length) {
+    box.innerHTML = '<div class="muted" style="padding:12px 0">尚無簡報資料，請點右上角「立即更新簡報」。</div>';
+    return;
+  }
+  box.innerHTML = items.map((it, idx) => {
+    const srcRaw = it.source || '情報';
+    const tone = _sourceTone(srcRaw);
+    const src = _escHtml(srcRaw);
+    const title = _escHtml(it.title || '無標題');
+    const sumRaw = String(it.summary || '').trim();
+    const sum = _escHtml(sumRaw.length > 108 ? sumRaw.slice(0, 108).replace(/[，、；：]+$/, '') + '…' : sumRaw);
+    const link = _escHtml(it.link || '#');
+    const tmMatch = String(it.pub || '').match(/(\d{2}:\d{2})/);
+    const tm = tmMatch ? tmMatch[1] : '';
+    const encLink = encodeURIComponent(it.link || '');
+    const encTitle = encodeURIComponent(it.title || '');
+    return `<article style="background:var(--oc-bg);border:1px solid var(--oc-border);border-radius:10px;padding:13px 15px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <span style="font-size:11px;font-weight:600;color:${tone.fg};background:${tone.bg};padding:2px 9px;border-radius:99px">${src}</span>
+        <span class="muted tabular-nums" style="font-size:11px">#${idx + 1}${tm ? ' · ' + _escHtml(tm) : ''}</span>
+      </div>
+      <a href="${link}" target="_blank" rel="noopener" style="color:var(--oc-text-1);font-weight:600;font-size:13.5px;line-height:1.45;text-decoration:none">${title}</a>
+      <p style="margin:0;color:var(--oc-text-2);font-size:12px;line-height:1.62;flex:1">${sum}</p>
+      <div style="display:flex;gap:6px;padding-top:6px;border-top:1px solid var(--oc-border)">
+        <button class="btn" style="padding:3px 9px;font-size:11px" onclick="briefingSaveKb('${encLink}','${encTitle}')">📚 收進知識庫</button>
+        <button class="btn" style="padding:3px 9px;font-size:11px" onclick="briefingAskAi('${encTitle}')">✨ 請大肥魚解讀</button>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+async function loadBriefingLatest() {
+  try {
+    const d = await (await fetch('/_hub/api/briefing/latest')).json();
+    if (d && (d.items || d.markdown)) renderBriefingCards(d);
+  } catch (_) {}
+}
+
+async function briefingSaveKb(encLink, encTitle) {
+  const url = decodeURIComponent(encLink || ''), title = decodeURIComponent(encTitle || '');
+  if (!url) return;
+  toast('正在收入私人知識庫…');
+  try {
+    const d = await (await fetch('/_hub/api/weapons/ingest', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({source: url, title}) })).json();
+    toast(d.ok ? (d.deduped ? `已在知識庫中（已更新時間）：${title.slice(0,18)}` : `已收藏進知識庫（共 ${d.total_notes} 筆）`) : (d.error || '收藏失敗'));
+  } catch (e) { toast('收藏失敗：' + e.message); }
+}
+
+async function briefingAskAi(encTitle) {
+  const title = decodeURIComponent(encTitle || '');
+  if (!title) return;
+  openCmdPalette();
+  _askCmdAi(`請用繁體中文 3 點精簡分析這則今日焦點新聞的影響與重點：「${title}」`);
+}
+
+async function toggleQwen4(enable) {
+  const d = await (await fetch('/_hub/api/qwen4/toggle', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({enable}) })).json();
+  toast(d.msg || '已更新');
+  setTimeout(refreshVram, 800);
+}
+
+async function setVramMode(mode) {
+  const d = await (await fetch('/_hub/api/vram/mode', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mode}) })).json();
+  toast(d.msg || '已切換顯卡模式');
+  refreshVram();
+}
+
+async function runBriefing() {
+  const box = document.getElementById('briefingBox');
+  if (box) box.innerHTML = '<div class="muted" style="padding:12px 0">正在即時抓取並整理最新重點情報…</div>';
+  const d = await (await fetch('/_hub/api/briefing/run', {method:'POST'})).json();
+  renderBriefingCards(d);
+  toast(d.ok ? `已更新 ${d.count || 0} 則重點` : '更新失敗');
+}
+
+let lastCoreReady = null;
+async function pollCore() {
+  try {
+    const d = await (await fetch('/_hub/api/core/status')).json();
+    const b = document.getElementById('coreBadge');
+    const fr = document.getElementById('coreFrame');
+    const off = document.getElementById('coreOffline');
+    if (d.ready) {
+      b.textContent = '就緒 ' + d.version;
+      b.className = 'status-dot ok';
+      fr.style.display = 'block';
+      off.style.display = 'none';
+      if (lastCoreReady === false) fr.src = '/';
+    } else {
+      b.textContent = '未啟動';
+      b.className = 'status-dot err';
+      fr.style.display = 'none';
+      off.style.display = 'flex';
+    }
+    lastCoreReady = d.ready;
+    const dh = await (await fetch('/_hub/api/context/hints')).json();
+    const box = document.getElementById('ctxHints');
+    if (box && Array.isArray(dh.hints)) {
+      box.innerHTML = dh.hints.map(h =>
+        `<button class="btn ${h.kind==='warn'?'danger':'accent'}" style="padding:4px 9px;font-size:11.5px" onclick="document.querySelector('.tab[data-tab=&quot;${h.tab}&quot;]')?.click()">${h.text.replace(/^[^\u4e00-\u9fff\d]+/, '')}</button>`
+      ).join('');
+    }
+  } catch (e) {}
+}
+
+function reloadCore() {
+  const activeTab = document.querySelector('.tab.active')?.dataset?.tab || 'core';
+  if (activeTab === 'video') {
+    const pf = document.getElementById('prStudioFrame');
+    if (pf && pf.contentWindow) pf.contentWindow.location.reload();
+    refreshVideo();
+    toast('已重新整理剪片工作室');
+    return;
+  }
+  if (activeTab === 'services') { refreshVram(); toast('已重新整理系統狀態'); return; }
+  const fr = document.getElementById('coreFrame');
+  try { fr.contentWindow.location.replace('/'); } catch (e) { fr.src = '/'; }
+  toast('已重新載入控制台');
+}
+
+async function svc(action) {
+  const d = await (await fetch('/_hub/api/service', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action}) })).json();
+  toast(d.msg || (d.ok ? '已執行' : '執行失敗'));
+  setTimeout(pollCore, 1500);
+}
+
+let videoDigestClips = 12;
+function setVideoMode(n) {
+  videoDigestClips = n;
+  document.getElementById('vModeDigest').classList.toggle('active-pill', n > 0);
+  document.getElementById('vModeFull').classList.toggle('active-pill', n === 0);
+}
+async function stopVideoCut() {
+  const d = await (await fetch('/_hub/api/video/stop', {method:'POST'})).json();
+  toast(d.msg || '已停止');
+  refreshVideo();
+}
+async function pickVideo() {
+  const d = await (await fetch('/_hub/api/video/pick', {method:'POST'})).json();
+  if (d.path) document.getElementById('videoPath').value = d.path;
+}
+function setDirectorPreset(txt) {
+  document.getElementById('directorPrompt').value = txt;
+  toast('已套用導演指令');
+}
+function applyVideoPreset(kind) {
+  const prof = document.getElementById('vProfile');
+  const dir = document.getElementById('directorPrompt');
+  const burn = document.getElementById('vBurn');
+  const shorts = document.getElementById('vShorts');
+  const vlm = document.getElementById('vVlm');
+  if (kind === 'fps60') {
+    if (prof) prof.value = 'fps';
+    if (dir) dir.value = '剪成 60 秒快節奏 FPS 爆剪，只留開槍交火與高潮反殺，過場俐落';
+    setVideoMode(8);
+    if (vlm) vlm.checked = true;
+    if (shorts) shorts.checked = true;
+    toast('已套用「FPS 60 秒爆剪」預設');
+  } else if (kind === 'story') {
+    if (prof) prof.value = 'auto';
+    if (dir) dir.value = '完整故事線，保留鋪墊互動對話與高潮反轉';
+    setVideoMode(14);
+    if (vlm) vlm.checked = true;
+    toast('已套用「精華故事版」預設');
+  } else if (kind === 'shorts') {
+    if (prof) prof.value = 'auto';
+    if (dir) dir.value = '純高光精華，前 3 秒立刻進爆點，適合 9:16 豎屏短影音';
+    setVideoMode(5);
+    if (shorts) shorts.checked = true;
+    if (burn) burn.checked = true;
+    toast('已套用「9:16 短影音快剪」預設');
+  }
+}
+async function startVideoCut() {
+  const path = document.getElementById('videoPath').value.trim();
+  if (!path) { toast('請先選取影片檔案'); return; }
+  const d = await (await fetch('/_hub/api/video/run', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      path,
+      profile: document.getElementById('vProfile').value,
+      director_instruction: document.getElementById('directorPrompt').value.trim(),
+      digest_max_clips: videoDigestClips,
+      use_local_vlm: document.getElementById('vVlm').checked,
+      skip_lobby: document.getElementById('vSkipLobby').checked,
+      normalize_audio: document.getElementById('vNorm').checked,
+      make_shorts: document.getElementById('vShorts').checked,
+      make_thumbnails: document.getElementById('vThumbs').checked,
+      burn_sub: document.getElementById('vBurn').checked,
+    })
+  })).json();
+  toast(d.msg || '已啟動剪片');
+  refreshVideo();
+}
+async function toggleVideoWatch(enable) {
+  const d = await (await fetch('/_hub/api/video/watch', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({enable, burn_sub: document.getElementById('vBurn').checked})
+  })).json();
+  toast(d.msg || '已更新監控');
+  refreshVideo();
+}
+
+let _wasVideoRunning = false;
+async function refreshVideo() {
+  try {
+    const d = await (await fetch('/_hub/api/video/status')).json();
+    const wb = document.getElementById('watchBadge');
+    const wm = document.getElementById('watchMeta');
+    if (wb) {
+      wb.textContent = d.watch_running ? ('監控中 PID ' + d.watch_pid) : '未監控';
+      wb.className = 'status-dot ' + (d.watch_running ? 'ok' : '');
+    }
+    if (wm) wm.innerHTML = `待剪原檔：<b>${d.inbox_count ?? 0}</b> 支`;
+    const btnMain = document.getElementById('btnCutMain');
+    const btnStop = document.getElementById('btnCutStop');
+    const pCard = document.getElementById('progCard');
+    if (btnMain) btnMain.style.display = d.running ? 'none' : 'inline-flex';
+    if (btnStop) btnStop.style.display = d.running ? 'inline-flex' : 'none';
+    const p = d.progress || {};
+    const pct = Number(p.pct || 0);
+    if (pCard) pCard.style.display = (d.running || (pct > 0 && pct < 100)) ? 'block' : 'none';
+    const ps = document.getElementById('progStage');
+    const pp = document.getElementById('progPct');
+    const pf = document.getElementById('progFill');
+    const pd = document.getElementById('progDetail');
+    if (ps && p.stage) ps.textContent = `${p.file ? '[' + p.file + '] ' : ''}${p.stage}`;
+    if (pp) pp.textContent = `${pct}%`;
+    if (pf) pf.style.width = `${pct}%`;
+    if (pd && p.detail) pd.textContent = `${p.detail}（${p.updated_at || ''}）`;
+    const vlog = document.getElementById('videoLog');
+    if (vlog) vlog.textContent = d.log || '';
+    if (_wasVideoRunning && !d.running) {
+      const fr = document.getElementById('prStudioFrame');
+      if (fr && fr.contentWindow) fr.contentWindow.location.reload();
+      showActionPill({
+        title: '自動剪片已完成',
+        sub: '已刷新潮汐剪輯台時間軸，點擊立即審片',
+        actionLabel: '前往時間軸',
+        tone: 'ok',
+        durationMs: 9000,
+        onAction: () => document.querySelector('.tab[data-tab="video"]')?.click(),
+      });
+    }
+    // 同步 6 階段視覺步驟指示器
+    const stageStr = `${p.stage || ''} ${p.detail || ''}`;
+    let stepIdx = 0;
+    if (/審片|完成|dashboard|review/i.test(stageStr) || pct >= 95) stepIdx = 6;
+    else if (/渲染|ffmpeg|輸出|成片|短片/i.test(stageStr) || pct >= 75) stepIdx = 5;
+    else if (/字幕|srt|ass/i.test(stageStr) || pct >= 60) stepIdx = 4;
+    else if (/選段|edl|敘事/i.test(stageStr) || pct >= 45) stepIdx = 3;
+    else if (/視覺|導演|vlm|畫面|幀/i.test(stageStr) || pct >= 25) stepIdx = 2;
+    else if (d.running || pct > 0) stepIdx = 1;
+    document.querySelectorAll('#progSteps .prog-step').forEach((el) => {
+      const n = Number(el.dataset.s || 0);
+      el.classList.toggle('done', n < stepIdx || (pct >= 100 && n <= 6));
+      el.classList.toggle('cur', n === stepIdx && pct < 100);
+    });
+    _wasVideoRunning = Boolean(d.running);
+  } catch (e) {}
+}
+
+/* ===== Action Pill 非侵入式主動膠囊 ===== */
+function showActionPill({ title, sub = '', actionLabel = '', onAction = null, tone = 'accent', durationMs = 6000 }) {
+  let stack = document.getElementById('actionPillStack');
+  if (!stack) {
+    stack = document.createElement('div');
+    stack.id = 'actionPillStack';
+    stack.className = 'pill-stack';
+    document.body.appendChild(stack);
+  }
+  const el = document.createElement('div');
+  el.className = `action-pill ${tone}`;
+  el.innerHTML = `
+    <div style="flex:1;min-width:0">
+      <div style="font-size:12.5px;font-weight:600;color:var(--text)">${title}</div>
+      ${sub ? `<div style="font-size:11.5px;color:var(--text-3);margin-top:2px">${sub}</div>` : ''}
+    </div>
+    ${actionLabel ? `<button class="btn primary" style="padding:4px 10px;font-size:11.5px" data-pill-act>${actionLabel}</button>` : ''}
+    <button class="btn icon-only" style="padding:3px 6px;border:0;background:transparent" data-pill-close title="關閉">✕</button>
+  `;
+  const remove = () => { el.style.opacity = '0'; setTimeout(() => el.remove(), 180); };
+  el.querySelector('[data-pill-close]')?.addEventListener('click', remove);
+  if (actionLabel && typeof onAction === 'function') {
+    el.querySelector('[data-pill-act]')?.addEventListener('click', () => { onAction(); remove(); });
+  }
+  stack.appendChild(el);
+  if (durationMs > 0) setTimeout(remove, durationMs);
+}
+
+/* ===== 拖放即剪（Drag & Drop Upload） ===== */
+(function initVideoDrop() {
+  const pane = document.getElementById('pane-video');
+  const overlay = document.getElementById('dropOverlay');
+  if (!pane || !overlay) return;
+  let dragDepth = 0;
+  pane.addEventListener('dragenter', (e) => {
+    if (!e.dataTransfer?.types?.includes('Files')) return;
+    e.preventDefault();
+    dragDepth++;
+    overlay.classList.add('show');
+  });
+  pane.addEventListener('dragover', (e) => {
+    if (!e.dataTransfer?.types?.includes('Files')) return;
+    e.preventDefault();
+  });
+  pane.addEventListener('dragleave', () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) overlay.classList.remove('show');
+  });
+  pane.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    dragDepth = 0;
+    overlay.classList.remove('show');
+    const file = e.dataTransfer?.files?.[0];
+    if (!file) return;
+    toast(`正在匯入 ${file.name}…`);
+    try {
+      const resp = await fetch('/_hub/api/video/drop', {
+        method: 'POST',
+        headers: { 'X-Filename': encodeURIComponent(file.name), 'Content-Type': 'application/octet-stream' },
+        body: file,
+      });
+      const d = await resp.json();
+      if (!d.ok) { toast(d.error || '匯入失敗'); return; }
+      const inp = document.getElementById('videoPath');
+      if (inp) inp.value = d.path;
+      refreshVideo();
+      showActionPill({
+        title: `已匯入 ${d.name}`,
+        sub: '已存入待剪原檔資料夾，是否立即自動剪片？',
+        actionLabel: '立即開剪',
+        tone: 'ok',
+        durationMs: 10000,
+        onAction: () => startVideoCut(),
+      });
+    } catch (err) {
+      toast('拖放上傳失敗：' + err.message);
+    }
+  });
+})();
+
+/* ===== Ctrl + K 全域指揮面板 ===== */
+const CMD_ACTIONS = [
+  { id: 'tab-core', title: '切換到大肥魚控制台', sub: '私人對話、記憶與日常助手', kbd: 'Alt 1', run: () => document.querySelector('.tab[data-tab="core"]')?.click() },
+  { id: 'tab-video', title: '切換到潮汐剪輯台 (DFY Cut Studio)', sub: '多軌非線性時間軸與多幀視覺導演', kbd: 'Alt 2', run: () => document.querySelector('.tab[data-tab="video"]')?.click() },
+  { id: 'tab-dst', title: '切換到飢荒夥伴', sub: 'Don\'t Starve Together 伴玩系統', kbd: 'Alt 3', run: () => document.querySelector('.tab[data-tab="dst"]')?.click() },
+  { id: 'tab-sys', title: '切換到系統與顯卡', sub: 'VRAM 調度、遊戲讓路與服務管理', kbd: 'Alt 4', run: () => document.querySelector('.tab[data-tab="services"]')?.click() },
+  { id: 'echo', title: '開啟今日專注脈絡收工卡', sub: 'DFY Focus Pulse 本機螢幕時間與專注度統計', kbd: 'Pulse', run: () => openEchoModal() },
+  { id: 'observer-recent', title: 'DFY Assistant靜默觀察：我最近做了什麼', sub: '關掉桌寵也在默默記錄近 7 天專注、軟體與專案進度統整', kbd: '7D', keepOpen: true, run: () => _showObserverInCmd() },
+  { id: 'weapon-cleanup', title: '掃描下載夾重複大檔與舊安裝包', sub: 'SHA-256 精準抓重複檔與 30 天未動安裝檔（純唯讀零誤刪）', kbd: 'Clean', keepOpen: true, run: () => _showCleanupInCmd() },
+  { id: 'weapon-kb-add', title: '存入網址／筆記至私人知識庫', sub: '將文章網址或重點存入 E:\\大肥魚\\知識庫 並建立檢索索引', kbd: 'KB+', keepOpen: true, run: () => _ingestKbInCmd() },
+  { id: 'weapon-kb-search', title: '搜尋私人知識庫', sub: '全文檢索所有已收藏的技術文章與筆記', kbd: 'KB?', keepOpen: true, run: () => _searchKbInCmd() },
+  { id: 'weapon-jd', title: '履歷 JD 客製與模擬面試教練', sub: '貼上目標職缺 JD，自動結合真實專案產出 STAR 條目與面試追問', kbd: 'JD', keepOpen: true, run: () => _tailorJdInCmd() },
+  { id: 'weapon-cap-save', title: '封存目前工作現場（時光膠囊）', sub: '0 顯存鎖定專案 Git 狀態與目標脈絡，打完遊戲一鍵回到現場', kbd: 'Warp+', keepOpen: true, run: () => _saveCapsuleInCmd() },
+  { id: 'weapon-cap-load', title: '還原最新工作現場膠囊', sub: '3 行摘要喚回上次停在哪裡與下一步工作脈絡', kbd: 'Warp', keepOpen: true, run: () => _restoreCapsuleInCmd() },
+  { id: 'weapon-war', title: '產出本週實戰戰果週報與 STAR 履歷素材', sub: '自動彙整近 7 天真實 Git 提交、知識庫與專注時數', kbd: 'War', keepOpen: true, run: () => _showWarReportInCmd() },
+  { id: 'macro-morning', title: '情境巨集：☀️ 晨間一鍵開工', sub: '讀取晨間進化戰報＋還原最新時光膠囊＋系統健康總覽', kbd: 'Macro', run: () => { document.querySelector('.tab[data-tab="services"]')?.click(); runFlowMacro('morning_boot'); } },
+  { id: 'macro-game', title: '情境巨集：🎮 遊戲一鍵護盾', sub: '封存工作現場膠囊並將所有背景進程壓至 EcoQoS', kbd: 'Macro', run: () => { document.querySelector('.tab[data-tab="services"]')?.click(); runFlowMacro('pre_game_shield'); } },
+  { id: 'pick-cut', title: '選取影片並開始剪片', sub: '開啟檔案挑選器導入剪片工作室', kbd: 'Video', run: () => { document.querySelector('.tab[data-tab="video"]')?.click(); pickVideo(); } },
+  { id: 'open-inbox', title: '開啟待剪原檔資料夾', sub: 'E:\\大肥魚剪片工作室\\待剪原檔', kbd: 'Folder', run: () => svc('open_video_inbox') },
+  { id: 'open-out', title: '開啟剪片成品資料夾', sub: 'E:\\大肥魚剪片工作室\\成品', kbd: 'Folder', run: () => svc('open_video_out') },
+  { id: 'game-mode', title: '切換遊戲讓路模式', sub: '立刻釋放顯卡 VRAM 供遊戲全速運作', kbd: 'VRAM', run: async () => { await fetch('/_hub/api/vram/mode', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mode:'game_yield'}) }); showActionPill({ title:'已切入遊戲讓路模式', sub:'顯卡資源已優先保留給遊戲', tone:'warn' }); } },
+  { id: 'reload', title: '重新整理目前工作區', sub: '刷新控制台或剪片工作室', kbd: 'Reload', run: () => reloadCore() },
+  { id: 'diag-flight', title: '系統健康與黑盒子總覽', sub: '檢視 API P95/P99 延遲、0 錯誤狀態與最近事件', kbd: 'SLO', keepOpen: true, run: () => _showFlightInCmd() },
+  { id: 'chronicle', title: '開啟全專案工程歷程總覽', sub: '檢視各專案初步計畫、解法、排錯紀錄、未來規劃與即時 Git 同步', kbd: 'Docs', run: () => window.open('/_hub/chronicle', '_blank') },
+  { id: 'backup-now', title: '一鍵 SHA-256 設定與記憶快照備份', sub: '將記憶庫、剪片風格與螢幕時間打包離線校驗備份', kbd: 'Backup', run: async () => { toast('正在建立快照備份…'); const r = await (await fetch('/_hub/api/backup', {method:'POST'})).json(); showActionPill({ title: r.ok ? '快照備份已完成' : '備份失敗', sub: r.ok ? `${r.archive} (SHA256: ${(r.sha256||'').slice(0,12)}…)` : (r.error || ''), tone: r.ok ? 'ok' : 'warn', durationMs: 8000 }); } },
+  { id: 'restart-core', title: '重啟大肥魚核心服務', sub: '重新啟動 18765 核心與記憶引擎', kbd: 'Core', run: () => svc('restart_core') },
+];
+
+async function _showCleanupInCmd() {
+  const box = document.getElementById('cmdAiBox'), rep = document.getElementById('cmdAiReply');
+  if (!box || !rep) return;
+  box.style.display = 'block'; rep.textContent = '正在以 SHA-256 掃描下載資料夾（唯讀不刪檔）…';
+  try {
+    const d = await (await fetch('/_hub/api/weapons/cleanup')).json();
+    if (!d.ok) { rep.textContent = d.error || '掃描失敗'; return; }
+    const dups = (d.duplicate_groups || []).slice(0, 6).map(g => `• [${g.size_mb}MB] ${g.files.join(' ＝ ')}`).join('\n') || '（無重複大檔）';
+    const stale = (d.stale_installers || []).slice(0, 6).map(s => `• ${s.name}（${s.size_mb}MB · ${s.age_days}天未動）`).join('\n') || '（無舊安裝包）';
+    rep.textContent = `掃描 ${d.scanned_files} 個檔案｜預估可釋放：${d.total_reclaim_mb} MB\n\n重複大檔（${d.duplicate_reclaim_mb} MB）：\n${dups}\n\n超過 30 天舊安裝檔（${d.stale_reclaim_mb} MB）：\n${stale}`;
+  } catch (e) { rep.textContent = '掃描失敗：' + e.message; }
+}
+
+async function _ingestKbInCmd() {
+  const src = prompt('請貼上要收藏進私人知識庫的「網址、本機檔路徑或筆記文字」：');
+  if (!src || !src.trim()) return;
+  const box = document.getElementById('cmdAiBox'), rep = document.getElementById('cmdAiReply');
+  box.style.display = 'block'; rep.textContent = '正在萃取並存入私人知識庫…';
+  try {
+    const d = await (await fetch('/_hub/api/weapons/ingest', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({source: src.trim()}) })).json();
+    rep.textContent = d.ok ? `已存入知識庫：《${d.entry.title}》\n路徑：${d.path}\n目前共收藏 ${d.total_notes} 筆知識筆記。` : (d.error || '存入失敗');
+  } catch (e) { rep.textContent = '存入失敗：' + e.message; }
+}
+
+async function _searchKbInCmd() {
+  const q = prompt('輸入要搜尋私人知識庫的關鍵字（留空顯示最新收藏）：') ?? '';
+  const box = document.getElementById('cmdAiBox'), rep = document.getElementById('cmdAiReply');
+  box.style.display = 'block'; rep.textContent = '搜尋知識庫中…';
+  try {
+    const d = await (await fetch('/_hub/api/weapons/search?q=' + encodeURIComponent(q.trim()))).json();
+    const list = (d.matches || []).map(m => `• [${m.saved_at}] ${m.title}\n  ${m.snippet.slice(0, 110)}…`).join('\n\n') || '找不到相符知識筆記。';
+    rep.textContent = `知識庫檢索結果（共 ${d.count || 0} 筆）：\n\n${list}`;
+  } catch (e) { rep.textContent = '搜尋失敗：' + e.message; }
+}
+
+async function _tailorJdInCmd() {
+  const jd = prompt('請貼上目標職缺描述（JD），大肥魚將結合你的真實專案產出 STAR 履歷條目與面試深挖題：');
+  if (!jd || !jd.trim()) return;
+  const box = document.getElementById('cmdAiBox'), rep = document.getElementById('cmdAiReply');
+  box.style.display = 'block'; rep.textContent = '正在對齊真實專案與職缺 JD 產出客製化 STAR 履歷與面試題…';
+  try {
+    const d = await (await fetch('/_hub/api/weapons/jd', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({jd: jd.trim()}) })).json();
+    rep.textContent = d.ok ? d.reply : (d.error || '產生失敗');
+  } catch (e) { rep.textContent = '產生失敗：' + e.message; }
+}
+
+async function _saveCapsuleInCmd() {
+  const name = prompt('替這顆時光膠囊命名（留空自動以時間命名）：') ?? '';
+  const note = prompt('記一句現在做到哪裡或下一步要做什麼（可留空）：') ?? '';
+  const box = document.getElementById('cmdAiBox'), rep = document.getElementById('cmdAiReply');
+  box.style.display = 'block'; rep.textContent = '正在封存工作現場時光膠囊…';
+  try {
+    const d = await (await fetch('/_hub/api/weapons/capsule', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'save', name, note}) })).json();
+    rep.textContent = d.ok ? `已封存《${d.capsule.name}》（共保留 ${d.total} 顆膠囊）\n路徑：${d.path}` : (d.error || '封存失敗');
+  } catch (e) { rep.textContent = '封存失敗：' + e.message; }
+}
+
+async function _restoreCapsuleInCmd() {
+  const box = document.getElementById('cmdAiBox'), rep = document.getElementById('cmdAiReply');
+  box.style.display = 'block'; rep.textContent = '正在還原最新工作現場膠囊…';
+  try {
+    const d = await (await fetch('/_hub/api/weapons/capsule', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'restore'}) })).json();
+    rep.textContent = d.ok ? d.brief : (d.error || '還原失敗');
+  } catch (e) { rep.textContent = '還原失敗：' + e.message; }
+}
+
+async function _showWarReportInCmd() {
+  const box = document.getElementById('cmdAiBox'), rep = document.getElementById('cmdAiReply');
+  box.style.display = 'block'; rep.textContent = '正在聚合近 7 天真實 Git 交付、知識庫與專注時數產出戰果週報…';
+  try {
+    const d = await (await fetch('/_hub/api/weapons/war-report')).json();
+    rep.textContent = d.ok ? `${d.markdown}\n\n（已同步存檔至：${d.path}）` : (d.error || '產出失敗');
+  } catch (e) { rep.textContent = '產出失敗：' + e.message; }
+}
+
+async function runFlowMacro(id) {
+  const box = document.getElementById('macroResultBox');
+  if (!box) return;
+  box.style.display = 'block';
+  box.innerHTML = `<div class="muted" style="font-size:12px">⚡ 正在執行情境巨集 (${_escHtml(id)})…</div>`;
+  try {
+    const d = await (await fetch('/_hub/api/macros/run', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id}) })).json();
+    if (!d.ok) {
+      box.innerHTML = `<div style="color:var(--oc-warn);font-size:12.5px">⚠️ 執行未完全通過：${_escHtml(d.summary || d.error || '')}</div>`;
+      return;
+    }
+    const rows = (d.steps || []).map((s, i) => `
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:7px;background:var(--oc-surface-1);border:1px solid var(--oc-border)">
+        <div style="min-width:0;flex:1">
+          <span style="color:${s.ok ? 'var(--oc-ok)' : 'var(--oc-err)'};font-weight:700;margin-right:6px">${s.ok ? '✓' : '✕'}</span>
+          <span style="color:var(--oc-text-1);font-weight:600;font-size:12.5px">${i + 1}. ${_escHtml(s.name || s.title || s.id || '')}</span>
+          <div style="color:var(--oc-text-2);font-size:11.5px;margin-top:2px;line-height:1.5">${_escHtml(s.summary || s.detail || s.error || '')}</div>
+        </div>
+        <span class="muted tabular-nums" style="font-size:11px;flex-shrink:0">${_escHtml(s.elapsed_ms)} ms</span>
+      </div>`).join('');
+    box.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px">
+        <span style="font-weight:600;color:var(--oc-ok);font-size:13px">${_escHtml(d.summary)}</span>
+        <span class="muted tabular-nums" style="font-size:11.5px">總耗時 ${_escHtml(d.total_ms)} ms</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">${rows}</div>`;
+    toast(d.summary);
+  } catch (e) {
+    box.innerHTML = `<div style="color:var(--oc-err);font-size:12.5px">巨集執行失敗：${_escHtml(e.message)}</div>`;
+  }
+}
+
+async function _showObserverInCmd() {
+  const box = document.getElementById('cmdAiBox');
+  const rep = document.getElementById('cmdAiReply');
+  if (!box || !rep) return;
+  box.style.display = 'block';
+  rep.textContent = '整理近 7 天靜默觀察紀錄中…';
+  try {
+    const ob = await (await fetch('/_hub/api/observer/recent')).json();
+    const cats = (ob.categories || []).map(c => `${c.name} ${c.minutes}分(${c.pct}%)`).join('、') || '尚無';
+    const apps = (ob.top_apps || []).slice(0, 4).map(a => `${a.label} ${a.minutes}分`).join('、') || '尚無';
+    const cms = (ob.recent_commits || []).slice(0, 5).map(x => `• ${x}`).join('\n');
+    rep.textContent =
+      `近 ${ob.window_days || 7} 天活躍 ${ob.active_days || 0} 天｜總計 ${ob.total_hours || 0} 小時｜創作專注 ${ob.focus_pct || 0}%\n` +
+      `分布：${cats}\n最常用：${apps}\n` +
+      (ob.latest_video_project ? `最新剪片：${ob.latest_video_project}\n` : '') +
+      (cms ? `\n最近推進紀錄：\n${cms}` : '');
+  } catch (err) {
+    rep.textContent = '讀取失敗：' + err.message;
+  }
+}
+
+async function _showFlightInCmd() {
+  const box = document.getElementById('cmdAiBox');
+  const rep = document.getElementById('cmdAiReply');
+  if (!box || !rep) return;
+  box.style.display = 'block';
+  rep.textContent = '讀取飛行紀錄器中…';
+  try {
+    const [d, f] = await Promise.all([
+      fetch('/_hub/api/health/diagnostics').then(r => r.json()),
+      fetch('/_hub/api/flight-recorder').then(r => r.json()),
+    ]);
+    const lat = d.latency || {};
+    const tel = d.telemetry || {};
+    const evs = (f.events || []).slice(0, 6).map(e => `• [${e.iso.slice(11)}] ${e.kind}: ${e.summary}`).join('\n');
+    rep.textContent =
+      `運行時長：${d.uptime_sec}s ｜ RAM ${tel.ram_pct}% ｜ VRAM ${tel.vram_used_gb}/${tel.vram_total_gb}G ｜ 磁碟餘 ${tel.disk_free_gb}G\n` +
+      `API 延遲：P50 ${lat.p50_ms}ms / P95 ${lat.p95_ms}ms / P99 ${lat.p99_ms}ms ｜ 今日 AI 詢問：${d.cmd_ask_today} 次\n` +
+      `錯誤日誌：${d.logs_kb?.['hub_errors.log'] || 0} KB\n\n最近飛行紀錄：\n${evs || '（尚無事件）'}`;
+  } catch (err) {
+    rep.textContent = '讀取失敗：' + err.message;
+  }
+}
+
+let _cmdSel = 0;
+let _cmdFiltered = CMD_ACTIONS.slice();
+function _ensureCmdPalette() {
+  if (document.getElementById('cmdPaletteBg')) return;
+  const bg = document.createElement('div');
+  bg.id = 'cmdPaletteBg';
+  bg.className = 'cmd-bg';
+  bg.innerHTML = `
+    <div class="cmd-card" role="dialog" aria-label="全域指令面板">
+      <div class="cmd-input-row">
+        <svg class="ico" style="color:var(--accent)" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="cmdPaletteInput" class="cmd-input" placeholder="輸入指令、分頁名稱或功能關鍵字…" autocomplete="off" />
+        <span class="cmd-kbd">ESC</span>
+      </div>
+      <div id="cmdPaletteList" class="cmd-list"></div>
+      <div id="cmdAiBox" style="display:none;padding:12px 16px;border-top:1px solid var(--border);background:rgba(9,9,11,.7);max-height:240px;overflow-y:auto">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-size:11px;font-weight:600;color:var(--accent)">大肥魚即時回覆</span>
+          <button class="btn" style="padding:2px 8px;font-size:11px" onclick="navigator.clipboard?.writeText(document.getElementById('cmdAiReply').textContent||'');toast('已複製回覆')">複製</button>
+        </div>
+        <div id="cmdAiReply" style="font-size:12.5px;line-height:1.6;color:var(--text);white-space:pre-wrap"></div>
+      </div>
+      <div class="cmd-foot">
+        <span>↑↓ 選擇 · Enter 執行 · Esc 關閉</span>
+        <span>大肥魚 Command Palette</span>
+      </div>
+    </div>
+  `;
+  bg.addEventListener('click', (e) => { if (e.target === bg) closeCmdPalette(); });
+  document.body.appendChild(bg);
+  const inp = document.getElementById('cmdPaletteInput');
+  inp.addEventListener('input', () => { _cmdSel = 0; _renderCmdList(inp.value); });
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); _cmdSel = Math.min(_cmdFiltered.length - 1, _cmdSel + 1); _renderCmdList(inp.value); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); _cmdSel = Math.max(0, _cmdSel - 1); _renderCmdList(inp.value); }
+    else if (e.key === 'Enter') {
+      e.preventDefault();
+      const item = _cmdFiltered[_cmdSel];
+      if (!item?.keepOpen) closeCmdPalette();
+      if (item) item.run();
+    } else if (e.key === 'Escape') { e.preventDefault(); closeCmdPalette(); }
+  });
+}
+async function _askCmdAi(prompt) {
+  const box = document.getElementById('cmdAiBox');
+  const rep = document.getElementById('cmdAiReply');
+  if (!box || !rep) return;
+  box.style.display = 'block';
+  rep.textContent = '思考與執行中…';
+  try {
+    const res = await fetch('/_hub/api/cmd/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt }),
+    });
+    const d = await res.json();
+    rep.textContent = d.ok ? d.reply : (d.error || '執行失敗');
+  } catch (err) {
+    rep.textContent = '連線失敗：' + err.message;
+  }
+}
+
+function _renderCmdList(q) {
+  const raw = (q || '').trim();
+  const kw = raw.toLowerCase();
+  _cmdFiltered = kw ? CMD_ACTIONS.filter(a => (a.title + ' ' + a.sub + ' ' + a.kbd).toLowerCase().includes(kw)) : CMD_ACTIONS.slice();
+  if (raw) {
+    _cmdFiltered.push({
+      id: '__ask_ai__',
+      title: `詢問大肥魚：「${raw}」`,
+      sub: '直接送往本機核心並在此顯示即時回覆（支援系統／剪片／待辦工具）',
+      kbd: 'AI',
+      keepOpen: true,
+      run: () => _askCmdAi(raw),
+    });
+  }
+  if (_cmdSel >= _cmdFiltered.length) _cmdSel = 0;
+  const list = document.getElementById('cmdPaletteList');
+  if (!list) return;
+  list.innerHTML = _cmdFiltered.map((a, i) => `
+    <div class="cmd-item ${i === _cmdSel ? 'sel' : ''}" data-cidx="${i}">
+      <div>
+        <div style="font-size:13px;font-weight:500">${a.title}</div>
+        <div class="cmd-item-sub">${a.sub}</div>
+      </div>
+      <span class="cmd-kbd">${a.kbd}</span>
+    </div>
+  `).join('');
+  list.querySelectorAll('.cmd-item').forEach((el) => {
+    el.addEventListener('click', () => {
+      const idx = Number(el.dataset.cidx || 0);
+      const item = _cmdFiltered[idx];
+      if (!item?.keepOpen) closeCmdPalette();
+      if (item) item.run();
+    });
+  });
+}
+function openCmdPalette() {
+  _ensureCmdPalette();
+  const bg = document.getElementById('cmdPaletteBg');
+  const inp = document.getElementById('cmdPaletteInput');
+  bg.classList.add('open');
+  inp.value = '';
+  _cmdSel = 0;
+  _renderCmdList('');
+  const box = document.getElementById('cmdAiBox');
+  if (box) box.style.display = 'none';
+  setTimeout(() => inp.focus(), 10);
+}
+function closeCmdPalette() {
+  document.getElementById('cmdPaletteBg')?.classList.remove('open');
+}
+
+/* ===== 環境硬體遙測微膠囊 & 遊戲讓路自動提醒 ===== */
+let _wasGameRunning = false;
+async function pollTelemetry() {
+  try {
+    const t = await (await fetch('/_hub/api/telemetry')).json();
+    const el = document.getElementById('hwTelemetry');
+    if (el && t && typeof t.ram_pct === 'number') {
+      const vtxt = t.vram_total_gb > 0 ? ` · VRAM ${t.vram_used_gb}/${t.vram_total_gb}G` : '';
+      el.textContent = `RAM ${t.ram_pct}%${vtxt}`;
+      el.style.display = 'inline-flex';
+      const hot = t.ram_pct >= 85 || (t.vram_total_gb > 0 && t.vram_used_gb / t.vram_total_gb >= 0.85);
+      el.className = 'status-dot ' + (hot ? 'err' : 'ok');
+    }
+    if (t.game_running && !_wasGameRunning) {
+      showActionPill({
+        title: `偵測到遊戲啟動（${t.game_name || '全螢幕遊戲'}）`,
+        sub: '事件雷達已自動讓出顯卡資源並暫停重型任務',
+        tone: 'warn',
+        durationMs: 7000,
+      });
+    }
+    _wasGameRunning = Boolean(t.game_running);
+  } catch (_) {}
+}
+pollTelemetry();
+setInterval(() => { if (!document.hidden) pollTelemetry(); }, 15000);
+
+/* ===== SSE 即時事件匯流排（取代高頻盲目輪詢，支援 Last-Event-ID 斷線續傳） ===== */
+(function initHubSSE() {
+  if (typeof EventSource === 'undefined') return;
+  try {
+    const es = new EventSource('/_hub/api/events');
+    es.addEventListener('game_yield', (ev) => {
+      try {
+        const d = JSON.parse(ev.data || '{}');
+        showActionPill({
+          title: d.active ? `遊戲讓路已啟動（${d.game || ''}）` : `遊戲結束，已恢復效能模式`,
+          sub: d.msg || '',
+          tone: d.active ? 'warn' : 'ok',
+          durationMs: 7000,
+        });
+        pollTelemetry();
+      } catch (_) {}
+    });
+    es.addEventListener('video_done', (ev) => {
+      try {
+        const d = JSON.parse(ev.data || '{}');
+        const fr = document.getElementById('prStudioFrame');
+        if (fr && fr.contentWindow) fr.contentWindow.location.reload();
+        refreshVideo();
+        showActionPill({
+          title: d.ok ? '自動剪片已完成' : '剪片任務結束',
+          sub: d.file ? `${d.file} 已刷新至時間軸` : (d.msg || ''),
+          actionLabel: d.ok ? '前往審片' : '',
+          tone: d.ok ? 'ok' : 'warn',
+          durationMs: 9000,
+          onAction: () => document.querySelector('.tab[data-tab="video"]')?.click(),
+        });
+      } catch (_) {}
+    });
+    es.addEventListener('focus_tab', (ev) => {
+      try {
+        const d = JSON.parse(ev.data || '{}');
+        if (d.tab === 'echo') openEchoModal();
+        else if (d.tab) document.querySelector(`.tab[data-tab="${d.tab}"]`)?.click();
+      } catch (_) {}
+    });
+  } catch (_) {}
+})();
+
+/* ===== 主動管家排程（每日早安卡 ＋ 21:30 夜間收工自動提醒） ===== */
+function _todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+async function runProactiveButler() {
+  if (document.hidden || _wasGameRunning) return;
+  const today = _todayKey();
+  const hr = new Date().getHours();
+  const min = new Date().getMinutes();
+  try {
+    const mKey = 'dfy_butler_morning_' + today;
+    if (!localStorage.getItem(mKey) && hr >= 6 && hr < 21) {
+      localStorage.setItem(mKey, '1');
+      const [vs, st] = await Promise.all([
+        fetch('/_hub/api/video/status').then(r => r.json()).catch(() => ({})),
+        fetch('/_hub/api/screentime/today').then(r => r.json()).catch(() => ({})),
+      ]);
+      const inbox = Number(vs.inbox_count || 0);
+      const mins = Math.round(Number(st.today_total_sec || st.total_sec || 0) / 60);
+      const sub = inbox > 0
+        ? `待剪原檔有 ${inbox} 支影片待處理 · 今日已紀錄 ${mins} 分鐘`
+        : `目前系統就緒 · 今日螢幕時間 ${mins} 分鐘`;
+      showActionPill({
+        title: hr < 12 ? '早安，大肥魚管家已就位' : '歡迎回來，大肥魚管家已就位',
+        sub,
+        actionLabel: inbox > 0 ? '前往剪片' : '今日收工卡',
+        tone: 'accent',
+        durationMs: 9000,
+        onAction: () => inbox > 0 ? document.querySelector('.tab[data-tab="video"]')?.click() : openEchoModal(),
+      });
+    }
+    const eKey = 'dfy_butler_evening_' + today;
+    if (!localStorage.getItem(eKey) && (hr > 21 || (hr === 21 && min >= 30))) {
+      localStorage.setItem(eKey, '1');
+      showActionPill({
+        title: '今晚收工前，要看看今日專注戰報嗎？',
+        sub: 'Echo 本機已整理好今天的工作／遊戲比例與 7 日趨勢',
+        actionLabel: '開啟收工卡',
+        tone: 'ok',
+        durationMs: 12000,
+        onAction: () => openEchoModal(),
+      });
+    }
+  } catch (_) {}
+}
+setTimeout(runProactiveButler, 2500);
+setInterval(runProactiveButler, 300000);
+window.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    const bg = document.getElementById('cmdPaletteBg');
+    if (bg && bg.classList.contains('open')) closeCmdPalette();
+    else openCmdPalette();
+  } else if (e.altKey && ['1','2','3','4'].includes(e.key)) {
+    const map = { '1': 'core', '2': 'video', '3': 'dst', '4': 'services' };
+    document.querySelector(`.tab[data-tab="${map[e.key]}"]`)?.click();
+  }
+});
+
+pollCore();
+setInterval(() => { if (!document.hidden) pollCore(); }, 5000);
+setInterval(() => {
+  if (document.hidden) return;
+  const pv = document.getElementById('pane-video');
+  if (pv && pv.classList.contains('active')) refreshVideo();
+}, 2000);
+</script>
+</body>
+</html>

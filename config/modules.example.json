@@ -1,0 +1,9 @@
+{
+  "core": true,
+  "glance_hud": true,
+  "cut_studio": false,
+  "daily_briefing": true,
+  "nightly_auto_evolve": true,
+  "voice_tts": false,
+  "note": "Toggle optional modules on/off. For 24/7 low-power laptops, keep cut_studio and voice_tts false."
+}

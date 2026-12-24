@@ -1,0 +1,25 @@
+# DFY OS Open Source — 嚴禁任何私密資料、金鑰、資料庫與大型模型入庫
+__pycache__/
+*.py[cod]
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.seal
+*.token
+*.key
+*.pem
+.env
+.env.*
+data/
+logs/
+runtime/
+backup_snapshots/
+hub_edge_profile/
+*.gguf
+*.safetensors
+*.mp4
+*.mkv
+*.mov
+*.wav
+*.zip

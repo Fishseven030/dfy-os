@@ -1,0 +1,51 @@
+/* Obsidian Craft v2 — 全系統單一設計真相來源 (SSOT)
+ * 供 hub_ui.html、studio_ui.html 與 18765 核心控制台共用。
+ * 設計原則：4階表面深度、1px 頂光髮絲邊、tabular-nums 防數值跳動、物理微動效與鍵盤無障礙。
+ */
+:root {
+  --oc-bg: #09090b;
+  --oc-surface-1: #101014;
+  --oc-surface-2: #16161b;
+  --oc-surface-3: #1e1e25;
+  --oc-border: rgba(255, 255, 255, 0.115);
+  --oc-border-strong: rgba(255, 255, 255, 0.22);
+  --oc-specular: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --oc-text-1: rgba(244, 244, 245, 0.97);
+  --oc-text-2: rgba(228, 228, 231, 0.86);
+  --oc-text-3: rgba(180, 180, 194, 0.76);
+  --oc-accent: #818cf8;
+  --oc-accent-soft: rgba(129, 140, 248, 0.16);
+  --oc-ok: #34d399;
+  --oc-warn: #fbbf24;
+  --oc-err: #f87171;
+  --oc-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --oc-dur: 160ms;
+  --oc-font-sans: "Inter", "Segoe UI", "Microsoft JhengHei UI", system-ui, -apple-system, sans-serif;
+  --oc-font-mono: "JetBrains Mono", Consolas, "Cascadia Mono", monospace;
+}
+
+/* 等寬防跳動數值類別（時間碼、RAM%、VRAM、進度%） */
+.tabular-nums, .tc-display, .tc-total, .kpi-val, .meter-db, #hwTelemetry {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 鍵盤優先焦點環（內縮 -2px 避免貼邊被視窗頂緣裁切） */
+:focus-visible {
+  outline: 1.5px solid var(--oc-accent);
+  outline-offset: -2px;
+}
+
+/* 觸感按鈕微按壓與頂光髮絲邊 */
+.card, .modal-card, .cmd-card, .action-pill, .ec-card {
+  box-shadow: var(--oc-specular), 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+button:not(:disabled):active {
+  transform: scale(0.982);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
