@@ -140,7 +140,7 @@ def _step3_activity_report_capsule(dry_run: bool) -> dict[str, Any]:
 
 
 def _step4_sync_and_publish_resume(dry_run: bool) -> dict[str, Any]:
-    """步驟 4：同步離線履歷站並複製標準靜態發佈站至 E:\\大肥魚\\發布_履歷網站\\index.html（含 .nojekyll）。"""
+    """步驟 4：同步離線履歷站並複製標準靜態發佈站至 <DFY_HOME>\\發布_履歷網站\\index.html（含 .nojekyll）。"""
     if dry_run:
         return {
             "ok": True,

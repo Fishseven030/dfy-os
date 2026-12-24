@@ -5,7 +5,7 @@
 - 所有破壞性動作（如刪檔）一律只做唯讀掃描與回報，絕不擅自刪除使用者檔案。
 
 包含 3 大實戰能力：
-1. 私人可檢索知識庫（ingest_knowledge / search_knowledge）：吞入網址或本機文字/PDF，結構化存入 E:\\大肥魚\\知識庫\\ 並支援全文秒搜。
+1. 私人可檢索知識庫（ingest_knowledge / search_knowledge）：吞入網址或本機文字/PDF，結構化存入 <DFY_HOME>\\知識庫\\ 並支援全文秒搜。
 2. 履歷 JD 客製與模擬面試教練（tailor_resume_for_jd）：結合真實專案歷程與實測 SLO 數據，針對職缺描述產出 STAR 條目與深挖面試題。
 3. 下載夾與專案重複大檔／舊安裝包掃描（scan_disk_cleanup）：以大小分桶＋SHA-256 精準抓出重複大檔與超過 30 天未動的舊安裝包。
 """

@@ -59,7 +59,7 @@ VIDEO_SFX_DIR = STUDIO_ROOT / "音效庫"
 QWEN4_DIR = HOME / "安裝工具" / "qwen4_brain"
 QWEN4_PID_FILE = DATA_DIR / "qwen4_strata.pid"
 DST_DIR = HOME / "遊戲夥伴" / "飢荒"
-LORDS_DIR = HOME / "工作外掛" / "lords_mobile_bot"
+LORDS_DIR = HOME / "工作外掛" / "example_plugin_bot"
 
 ALLOWED_VIDEO_EXTS = frozenset({".mp4", ".mkv", ".mov", ".ts", ".flv", ".avi", ".webm"})
 ALLOWED_VRAM_MODES = frozenset({"voice_first", "game_yield", "offline_coexist", "night_workshop"})

@@ -2,9 +2,9 @@
 
 核心職責：
 1. 讀取 chronicle_data.json（策展歷程）並即時融合真實動態資料：
-   - E:\\大肥魚 與 E:\\工具啟動中心 的最新 Git commit / tag 紀錄
+   - <DFY_HOME> 與 <EXTRA_TOOL_HUB> 的最新 Git commit / tag 紀錄
    - 實機硬體遙測、錯誤日誌大小、剪片專案數與 SHA-256 備份快照狀態
-2. 支援輸出獨立離線版精美網頁（E:\\大肥魚\\規劃\\專案歷程總覽.html），
+2. 支援輸出獨立離線版精美網頁（<DFY_HOME>\\規劃\\專案歷程總覽.html），
    並由 Git post-commit hook 在未來每次提交時自動重新同步，確保永遠不會過時。
 """
 from __future__ import annotations
