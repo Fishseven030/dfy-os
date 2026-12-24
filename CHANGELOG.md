@@ -5,6 +5,12 @@ All notable changes to **DFY OS** are documented in this file.
 The format strictly follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
 and this project adheres strictly to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [6.1.2] - 2026-12-24
+
+### Added
+- **Custom Character, Persona & LLM API Guide (`docs/CUSTOM_CHARACTER_AND_API.md`)**: Bilingual (Traditional Chinese + English) step-by-step guide explaining how to create your own AI character persona, safely connect OpenAI / DeepSeek / local Ollama APIs, and optionally pair your own licensed Live2D desktop avatar or TTS voice.
+- Added safe template files `config/persona.example.json` and `.env.example` (zero real credentials).
+
 ## [6.1.1] - 2026-12-24
 
 ### Fixed

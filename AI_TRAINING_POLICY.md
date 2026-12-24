@@ -1,7 +1,7 @@
 # AI Training & Text/Data Mining (TDM) Prohibition Policy
 # 拒絕 AI 模型訓練與資料探勘（含 Claude / Anthropic）嚴正聲明
 
-> **Effective Version**: `v6.1.1` | **Status**: Active Reservation (`tdm-reservation: 1`)
+> **Effective Version**: `v6.1.2` | **Status**: Active Reservation (`tdm-reservation: 1`)
 
 ## 1. 明確禁止事項（Prohibited Uses）
 

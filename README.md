@@ -1,6 +1,6 @@
-# DFY OS (`v6.1.1`) — Local-First Modular Personal AI Operating System
+# DFY OS (`v6.1.2`) — Local-First Modular Personal AI Operating System
 
-![Version](https://img.shields.io/badge/version-v6.1.1-blue?style=flat-square)
+![Version](https://img.shields.io/badge/version-v6.1.2-blue?style=flat-square)
 ![SemVer](https://img.shields.io/badge/SemVer-2.0.0-informational?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 ![AI Training](https://img.shields.io/badge/AI%20Training-Prohibited%20(No%20Claude%20%2F%20TDM%20Opt--Out)-red?style=flat-square)
@@ -77,7 +77,7 @@ DFY-OS-OpenSource/
   ```powershell
   pip install -r requirements.txt
   ```
-- To enable the AI Chat tab (`127.0.0.1:18765`), connect your own OpenAI-compatible or DeepSeek backend locally (never commit API keys or `.env` files).
+- To enable the AI Chat tab (`127.0.0.1:18765`), create your own character persona, or pair a Live2D desktop avatar, follow the step-by-step guide: **[docs/CUSTOM_CHARACTER_AND_API.md](docs/CUSTOM_CHARACTER_AND_API.md)** (with ready-to-copy `config/persona.example.json` and `.env.example`).
 - Run the strict pre-publish security & compliance audit before any commit:
   ```powershell
   python -m compileall -q src scripts start.py

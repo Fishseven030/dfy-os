@@ -28,6 +28,9 @@ REQUIRED_FILES = [
     ".well-known/tdmrep.json",
     "start.py",
     "start_dfy.bat",
+    "docs/CUSTOM_CHARACTER_AND_API.md",
+    "config/persona.example.json",
+    ".env.example",
 ]
 SEMVER_RX = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
 
@@ -49,7 +52,7 @@ def main() -> int:
         if p.name == "security_audit.py":
             continue
         scanned += 1
-        if p.suffix.lower() in FORBIDDEN_EXTS or p.name.startswith(".env"):
+        if p.suffix.lower() in FORBIDDEN_EXTS or (p.name.startswith(".env") and p.name != ".env.example"):
             issues.append(f"FORBIDDEN_FILE: {p.relative_to(ROOT)}")
             continue
         try:
