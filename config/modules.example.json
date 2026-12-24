@@ -3,6 +3,7 @@
   "glance_hud": true,
   "anime_vault": true,
   "cut_studio": false,
+  "game_full_shutdown": true,
   "daily_briefing": true,
   "nightly_auto_evolve": true,
   "voice_tts": false,

@@ -1,6 +1,6 @@
-# DFY OS (`v6.1.2`) — Local-First Modular Personal AI Operating System
+# DFY OS (`v6.2.0`) — Local-First Modular Personal AI Operating System
 
-![Version](https://img.shields.io/badge/version-v6.1.2-blue?style=flat-square)
+![Version](https://img.shields.io/badge/version-v6.2.0-blue?style=flat-square)
 ![SemVer](https://img.shields.io/badge/SemVer-2.0.0-informational?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 ![AI Training](https://img.shields.io/badge/AI%20Training-Prohibited%20(No%20Claude%20%2F%20TDM%20Opt--Out)-red?style=flat-square)
@@ -26,6 +26,8 @@
 - **DFY Glance HUD (`src/hud/`)**:
   - Global `Ctrl + Alt + Space` launcher with 0-VRAM Windows UIA structured window snapshots & multi-step transparent callout overlays.
   - Passive zero-friction clipboard bubble (auto-detects Tracebacks, URLs, long English text, minified JSON; auto-silenced during gaming).
+- **Zero-Residue Game Exit Mode (`src/hub/hub_radar.py`)** *(New in v6.2.0)*:
+  - Detects launching games via 0-subprocess Win32 Toolhelp32 (5-second confirmation), cleanly checkpoints SQLite WAL, and shuts down the entire DFY OS stack with **0 lingering background processes** (no auto-restart; manual relaunch only). Configurable via `"game_full_shutdown": true` in `config/modules.json`.
 - **Flow Macros & Autonomous Evolution (`src/hub/hub_macros.py`, `auto_evolve.py`)**:
   - One-click multi-tool macros (`morning_boot`, `pre_game_shield`, `interview_prep`, `deep_cleanup_audit`).
   - Windows 11 EcoQoS process tiering + automatic game-yield protection + catch-up daily maintenance.

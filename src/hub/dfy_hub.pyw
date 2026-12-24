@@ -435,9 +435,10 @@ def main() -> None:
         services.open_app_window()
     try:
         while not _STOP_EVENT.is_set():
-            time.sleep(60)
+            _STOP_EVENT.wait(60)
     except KeyboardInterrupt:
         _STOP_EVENT.set()
+    finally:
         server.shutdown()
         _FLIGHT.checkpoint_close()
 

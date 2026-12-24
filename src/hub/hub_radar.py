@@ -24,7 +24,9 @@ RADAR_STATE: C.RadarState = {"game_active": "", "prev_mode": "", "last_event": "
 GAME_EXES: tuple[str, ...] = (
     "r5apex.exe", "r5apex_dx12.exe", "dontstarve_steam.exe",
     "dontstarve_dedicated_server_nullrenderer.exe",
-    "valorant-win64-shipping.exe", "genshinimpact.exe", "starrail.exe", "overwatch.exe", "cs2.exe",
+    "valorant-win64-shipping.exe", "genshinimpact.exe", "starrail.exe",
+    "overwatch.exe", "cs2.exe", "league of legends.exe", "eldenring.exe",
+    "cyberpunk2077.exe", "monsterhunterwilds.exe", "monsterhunterworld.exe", "tslgame.exe",
 )
 
 APP_LABELS: dict[str, str] = {
@@ -388,6 +390,51 @@ def _write_last_evolve_day(day: str) -> None:
         infra.log_hub_error(C.HUB_ERR_LOG, "radar.write_evolve_day", exc)
 
 
+def is_game_full_shutdown_enabled(vdoc: dict[str, Any] | None = None) -> bool:
+    """檢查是否啟用「遊戲零殘留全退場模式」（優先讀 vram-mode.json，其次讀開源 config/modules.json，預設 True）。"""
+    if isinstance(vdoc, dict) and "game_full_shutdown" in vdoc:
+        return bool(vdoc.get("game_full_shutdown"))
+    mfile = C.HOME / "config" / "modules.json"
+    if mfile.is_file():
+        mdoc = infra.read_json_resilient(mfile, err_log=C.HUB_ERR_LOG)
+        if "game_full_shutdown" in mdoc:
+            return bool(mdoc.get("game_full_shutdown"))
+    return True
+
+
+def shutdown_entire_dfy_suite(
+    game_exe: str,
+    *,
+    flight: infra.FlightRecorder | None = None,
+    stop_event: Any = None,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """偵測遊戲時優雅存檔並徹底關閉整套大肥魚（0 背景行程殘留，僅能手動重開）。"""
+    msg = f"偵測到 {game_exe}，執行零殘留全退場（所有背景服務安全關閉，請於遊戲結束後手動開啟）"
+    RADAR_STATE["game_active"] = game_exe
+    RADAR_STATE["last_event"] = msg
+    if flight:
+        flight.record("game_full_shutdown", msg, game_exe)
+        flight.checkpoint_close()
+    if not dry_run and os.name == "nt":
+        my_pid = os.getpid()
+        ps = (
+            f"$me={my_pid}; Get-CimInstance Win32_Process | Where-Object {{ "
+            f"$_.ProcessId -ne $me -and ($_.CommandLine -like '*skydive_overlay*' -or $_.CommandLine -like '*glance_hud*' "
+            f"-or $_.CommandLine -like '*dafeiyu*serve*' -or $_.CommandLine -like '*核心看守*' -or $_.CommandLine -like '*連線守護*' "
+            f"-or $_.CommandLine -like '*大肥魚桌寵*' -or $_.CommandLine -like '*watch_inbox*' -or $_.CommandLine -like '*tts_worker*') "
+            f"}} | ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }}"
+        )
+        try:
+            subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", ps],
+                           capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000), timeout=6)
+        except Exception as exc:
+            infra.log_hub_error(C.HUB_ERR_LOG, "radar.full_shutdown", exc)
+    if stop_event is not None:
+        stop_event.set()
+    return {"ok": True, "action": "game_full_shutdown", "game": game_exe, "dry_run": dry_run}
+
+
 def run_radar_loop(
     *,
     set_vram_mode: Callable[[str], dict[str, Any]],
@@ -432,6 +479,12 @@ def run_radar_loop(
                 hit = next((g for g in GAME_EXES if g in running), "")
                 cur_mode = str(vdoc.get("mode") or "voice_first")
                 if hit and not RADAR_STATE["game_active"]:
+                    if is_game_full_shutdown_enabled(vdoc):
+                        time.sleep(5)
+                        if hit in list_running_exe_names():
+                            shutdown_entire_dfy_suite(hit, flight=flight, stop_event=stop_event)
+                            return
+                        continue
                     RADAR_STATE["game_active"] = hit
                     rebalance_dfy_priorities(game_mode=True)
                     try:

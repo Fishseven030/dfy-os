@@ -5,6 +5,14 @@ All notable changes to **DFY OS** are documented in this file.
 The format strictly follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
 and this project adheres strictly to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [6.2.0] - 2026-12-24
+
+### Added
+- **Zero-Residue Game Exit Mode (`src/hub/hub_radar.py`, `src/hub/dfy_hub.pyw`)**:
+  - Enabled by default (`"game_full_shutdown": true` in `config/modules.json` / `vram-mode.json`).
+  - Uses zero-subprocess Windows Toolhelp32 detection with a 5-second anti-false-positive confirmation window; once a supported game launches, DFY OS cleanly flushes SQLite WAL (`checkpoint_close`), terminates all DFY background processes (HUD, core, watchers), and exits itself with **0% CPU / 0 MB RAM / 0 VRAM / 0 lingering background processes**.
+  - Never auto-restarts during or after gameplay — users manually relaunch via `start_dfy.bat` whenever ready. Can be switched back to EcoQoS yield mode by setting `"game_full_shutdown": false`.
+
 ## [6.1.2] - 2026-12-24
 
 ### Added

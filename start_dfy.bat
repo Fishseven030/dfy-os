@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title DFY OS v6.1.2 — Local-First Personal AI OS
+title DFY OS v6.2.0 — Local-First Personal AI OS
 cd /d "%~dp0"
 
 where python >nul 2>&1
