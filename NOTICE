@@ -1,0 +1,18 @@
+DFY OS (v6.1.0)
+Copyright (c) 2026 Fishseven030 & DFY OS Contributors.
+
+1. Software License:
+   Distributed under the MIT License (see LICENSE).
+
+2. Express Reservation Against AI Training & Text/Data Mining (TDM):
+   The copyright holder expressly reserves all rights regarding Text and Data Mining (TDM),
+   machine learning, and AI foundation model training pursuant to EU Directive (EU) 2019/790
+   Article 4(3) and applicable copyright statutes. In particular, Anthropic PBC (Claude /
+   ClaudeBot / Claude-Web / anthropic-ai / Claude-SearchBot / Claude-User) and any other
+   AI model vendor are expressly NOT authorized to scrape, ingest, fine-tune, distill, or
+   train AI models on this repository without prior express written agreement.
+   See AI_TRAINING_POLICY.md, robots.txt, and .well-known/tdmrep.json.
+
+3. Trademarks:
+   All third-party product names, APIs, and trademarks referenced (e.g., Windows, Bangumi,
+   Bahamut Anime Crazy, DeepSeek, GitHub) belong exclusively to their respective owners.

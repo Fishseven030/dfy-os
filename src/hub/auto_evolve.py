@@ -277,6 +277,7 @@ def run_evolution_cycle(dry_run: bool = False) -> dict[str, Any]:
         _run_step("backup_snapshot", lambda: _step2_backup_snapshot(dry_run)),
         _run_step("activity_report_capsule", lambda: _step3_activity_report_capsule(dry_run)),
         _run_step("sync_and_publish_resume", lambda: _step4_sync_and_publish_resume(dry_run)),
+        _run_step("anime_weekly_check", lambda: ({"ok": True, "dry_run": True} if dry_run else __import__("hub_anime").check_ongoing_updates(force=False))),
     ]
 
     finished_at = time.strftime("%Y-%m-%d %H:%M:%S")

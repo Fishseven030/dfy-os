@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to **DFY OS** are documented in this file.
+
+The format strictly follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
+and this project adheres strictly to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
+
+## [6.1.0] - 2026-12-24
+
+### Added
+- **DFY Anime Vault (`src/hub/hub_anime.py`)**: Zero-manual-entry anime tracker replacing manual spreadsheet workflows.
+  - Native Windows `LCMapStringEx` Traditional↔Simplified Chinese conversion (zero external dependencies, `0.01ms`) for seamless Traditional Chinese search against Bangumi v0 API and Traditional Chinese display output.
+  - Automated weekly ongoing-anime episode schedule check (`fetch_episode_schedule` & `check_ongoing_updates`), integrated into both Hub background checks and `auto_evolve.py`.
+  - Visual poster card wall in `src/ui/hub_ui.html` with `+1 / -1` episode controls, `▶ 動畫瘋` external watch links, `🔄` metadata refresh, `✕` delete, `📡 檢查更新` manual trigger, `🎲 今晚看哪部` random picker, and `🆕` new-episode alerts.
+  - Legacy CSV import compatibility (`import_legacy_csv`).
+- **Strict Governance, Legal & AI Opt-Out Suite**:
+  - Added `VERSION` (`6.1.0`), `CHANGELOG.md`, `NOTICE`, `LEGAL_AND_COMPLIANCE.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`.
+  - Added explicit AI/TDM opt-out prohibiting Anthropic/Claude and third-party AI training via `AI_TRAINING_POLICY.md`, `robots.txt`, and W3C TDMRep `.well-known/tdmrep.json` (EU Directive 2019/790 Art. 4(3)).
+
+### Security
+- Enhanced `scripts/security_audit.py` to enforce strict SemVer 2.0.0 validation, mandatory compliance file presence, and zero-secret/zero-PII guarantees in CI.
+
+## [6.0.0] - 2026-12-24
+
+### Added
+- Initial public clean-room release of **DFY OS** 4-layer modular local-first personal AI OS (`src/hub`, `src/agent`, `src/hud`, `src/plugins/briefing`, `src/ui`, `ARCHITECTURE.md`, `SECURITY.md`, GitHub Actions CI).

@@ -1,6 +1,7 @@
 {
   "core": true,
   "glance_hud": true,
+  "anime_vault": true,
   "cut_studio": false,
   "daily_briefing": true,
   "nightly_auto_evolve": true,

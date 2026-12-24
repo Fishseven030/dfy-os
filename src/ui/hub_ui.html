@@ -543,6 +543,33 @@
             <div class="muted" style="padding:12px 0">正在載入最新重點情報…</div>
           </div>
         </div>
+
+        <!-- 🎬 大肥魚自動追番館（DFY Anime Vault — 免手動填表、自動抓海報與集數） -->
+        <div class="card" id="animeVaultCard">
+          <div class="sec-head" style="margin-bottom:10px">
+            <div>
+              <h2 class="sec-title">🎬 自動追番館（DFY Anime Vault）</h2>
+              <div id="animeStatsMeta" class="muted">只要輸入番名，自動抓官方海報、總集數、評分與標籤・告別手動填表</div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button class="btn" onclick="animeCheckUpdates(true)" title="立即掃描連載中新番，平時每週會自動刷新一次">📡 檢查更新</button>
+              <button class="btn" onclick="animeRandomPick()">🎲 今晚看哪部</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+            <input id="animeAddInput" type="text" placeholder="輸入動畫名稱（例如：葬送的芙莉蓮、咒術迴戰），按 Enter 自動抓封面與集數…" onkeydown="if(event.key==='Enter')animeQuickAdd()" style="flex:1;min-width:220px;background:var(--oc-bg);border:1px solid var(--oc-border-strong);color:var(--oc-text-1);border-radius:8px;padding:7px 11px;font-size:12.5px;outline:none">
+            <select id="animeAddStatus" style="background:var(--oc-bg);border:1px solid var(--oc-border-strong);color:var(--oc-text-1);border-radius:8px;padding:6px 10px;font-size:12px">
+              <option value="追番中">追番中</option>
+              <option value="待看">待看</option>
+              <option value="已看完">已看完</option>
+            </select>
+            <button class="btn primary" onclick="animeQuickAdd()">＋ 自動收錄</button>
+          </div>
+          <div id="animeFilters" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>
+          <div id="animeGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px">
+            <div class="muted" style="padding:10px 0">尚無追番紀錄，在上方輸入番名即可自動抓海報收錄。</div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -688,7 +715,169 @@ async function refreshVram() {
     }
     renderScreenTimeInto(await (await fetch('/_hub/api/screentime/today')).json());
     loadBriefingLatest();
+    loadAnimeVault();
   } catch (e) {}
+}
+
+let _ANIME_DATA = null;
+let _ANIME_FILTER = 'ALL';
+
+function setAnimeFilter(st) {
+  _ANIME_FILTER = st;
+  if (_ANIME_DATA) renderAnimeVault(_ANIME_DATA);
+}
+
+function renderAnimeVault(d) {
+  _ANIME_DATA = d;
+  const grid = document.getElementById('animeGrid');
+  const meta = document.getElementById('animeStatsMeta');
+  const filt = document.getElementById('animeFilters');
+  if (!grid) return;
+  const st = (d && d.stats) || {};
+  const all = Array.isArray(d && d.items) ? d.items : [];
+  if (meta) {
+    meta.textContent = `共收錄 ${st.total || 0} 部 ・ 追番中 ${st.watching || 0} ・ 待看 ${st.plan || 0} ・ 已看完 ${st.done || 0} ・ 累計已看 ${st.total_eps_watched || 0} 集`;
+  }
+  if (filt) {
+    const tabs = [['ALL', `全部 (${all.length})`], ['追番中', `追番中 (${st.watching||0})`], ['待看', `待看 (${st.plan||0})`], ['已看完', `已看完 (${st.done||0})`]];
+    filt.innerHTML = tabs.map(([k, lbl]) => {
+      const act = _ANIME_FILTER === k;
+      return `<button class="btn" style="padding:3px 10px;font-size:11.5px;border-radius:99px;${act ? 'background:var(--oc-accent-soft);color:var(--oc-text-1);border-color:var(--oc-accent)' : ''}" onclick="setAnimeFilter('${k}')">${lbl}</button>`;
+    }).join('');
+  }
+  const items = _ANIME_FILTER === 'ALL' ? all : all.filter(x => x.status === _ANIME_FILTER);
+  if (!items.length) {
+    grid.innerHTML = '<div class="muted" style="padding:10px 0">這個分類目前沒有動漫，在上方輸入番名即可自動抓海報收錄！</div>';
+    return;
+  }
+  grid.innerHTML = items.map(it => {
+    const ep = Number(it.watched_ep || 0), tot = Number(it.total_eps || 0);
+    const pct = tot > 0 ? Math.min(100, Math.round((ep / tot) * 100)) : (it.status === '已看完' ? 100 : 0);
+    const coverHtml = it.cover
+      ? `<img src="${_escHtml(it.cover)}" alt="" style="width:68px;height:96px;object-fit:cover;border-radius:7px;flex-shrink:0;background:var(--oc-surface-2)" loading="lazy">`
+      : `<div style="width:68px;height:96px;border-radius:7px;flex-shrink:0;background:var(--oc-surface-2);display:grid;place-items:center;font-size:22px">🎬</div>`;
+    const tags = (it.tags || []).slice(0, 3).map(t => `<span style="font-size:10.5px;padding:1px 6px;border-radius:99px;background:var(--oc-surface-2);color:var(--oc-text-2)">${_escHtml(t)}</span>`).join('');
+    const sc = it.score ? `<span style="color:var(--oc-warn);font-weight:600;font-size:11px">★ ${it.score}</span>` : '';
+    const stCol = it.status === '已看完' ? 'var(--oc-ok)' : (it.status === '追番中' ? 'var(--oc-accent)' : 'var(--oc-text-3)');
+    const aired = Number(it.aired_eps || 0), hasNew = Number(it.new_ep_alert || 0) > ep || (it.is_airing && aired > ep);
+    const airBadge = it.is_airing
+      ? `<span style="font-size:10.5px;padding:1px 6px;border-radius:99px;background:rgba(34,197,94,.14);color:var(--oc-ok);border:1px solid rgba(34,197,94,.3)">每週更新${it.next_airdate ? ' · 下集 ' + _escHtml(it.next_airdate.slice(5)) : ''}</span>`
+      : '';
+    const newBadge = hasNew
+      ? `<span style="font-size:10.5px;padding:1px 6px;border-radius:99px;background:rgba(245,158,11,.16);color:var(--oc-warn);border:1px solid rgba(245,158,11,.35);font-weight:600">🆕 更至第 ${aired || it.new_ep_alert} 集</span>`
+      : '';
+    const bahamutUrl = 'https://ani.gamer.com.tw/search.php?keyword=' + encodeURIComponent(it.title || it.input_name || '');
+    const bgmUrl = it.bgm_id ? `https://bgm.tv/subject/${encodeURIComponent(it.bgm_id)}` : '';
+    const titleHtml = bgmUrl
+      ? `<a href="${bgmUrl}" target="_blank" rel="noopener" style="font-weight:600;color:var(--oc-text-1);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;display:block" title="${_escHtml(it.summary || it.title)}">${_escHtml(it.title)}</a>`
+      : `<div style="font-weight:600;color:var(--oc-text-1);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${_escHtml(it.summary || it.title)}">${_escHtml(it.title)}</div>`;
+    return `<article style="background:var(--oc-bg);border:1px solid var(--oc-border);border-radius:10px;padding:11px;display:flex;gap:11px;align-items:stretch">
+      ${coverHtml}
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <span style="font-size:11px;font-weight:600;color:${stCol}">${_escHtml(it.status)}${it.year ? ' · ' + _escHtml(it.year) : ''}</span>
+          <div style="display:flex;align-items:center;gap:6px">
+            ${sc}
+            <button class="btn" style="padding:1px 5px;font-size:10.5px" title="重新抓取封面與集數" onclick="animeRefresh('${_escHtml(it.id)}')">🔄</button>
+            <button class="btn" style="padding:1px 5px;font-size:10.5px;color:var(--oc-text-3)" title="刪除這部番" onclick="animeDelete('${_escHtml(it.id)}','${_escHtml(it.title)}')">✕</button>
+          </div>
+        </div>
+        ${titleHtml}
+        <div style="display:flex;gap:4px;flex-wrap:wrap">${newBadge}${airBadge}${tags}</div>
+        <div style="margin-top:auto">
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+            <span class="muted tabular-nums">進度 ${ep}${tot ? ' / ' + tot : ''} 集</span>
+            <span class="muted tabular-nums">${tot ? pct + '%' : ''}</span>
+          </div>
+          <div style="height:4px;border-radius:99px;background:var(--oc-surface-2);overflow:hidden;margin-bottom:6px">
+            <div style="height:100%;width:${pct}%;background:${stCol};transition:width .25s"></div>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button class="btn" style="padding:2px 8px;font-size:11px" onclick="animeBump('${_escHtml(it.id)}',1)">+1 集</button>
+            ${ep > 0 ? `<button class="btn" style="padding:2px 6px;font-size:11px" title="退回一集" onclick="animeBump('${_escHtml(it.id)}',-1)">-1</button>` : ''}
+            <button class="btn" style="padding:2px 8px;font-size:11px" onclick="animeSetStatus('${_escHtml(it.id)}','${it.status==='已看完'?'追番中':'已看完'}')">${it.status==='已看完'?'重看':'標記看完'}</button>
+            <a class="btn" style="padding:2px 8px;font-size:11px;text-decoration:none;margin-left:auto" href="${bahamutUrl}" target="_blank" rel="noopener">▶ 動畫瘋</a>
+          </div>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+let _ANIME_AUTO_CHECKED = false;
+async function loadAnimeVault() {
+  try {
+    const d = await (await fetch('/_hub/api/anime')).json();
+    if (d && d.ok) {
+      renderAnimeVault(d);
+      if (!_ANIME_AUTO_CHECKED) {
+        _ANIME_AUTO_CHECKED = true;
+        animeCheckUpdates(false);
+      }
+    }
+  } catch (_) {}
+}
+
+async function animeCheckUpdates(force) {
+  if (force) toast('正在檢查連載中新番更新…');
+  try {
+    const d = await (await fetch('/_hub/api/anime', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'check_updates', force: !!force}) })).json();
+    if (d && d.ok) {
+      if (d.updates && d.updates.length) {
+        const names = d.updates.map(u => `《${u.title}》第 ${u.aired_eps} 集`).join('、');
+        showActionPill({ title: `🆕 追番有新集數更新！（${d.updates.length} 部）`, sub: names, tone: 'ok', durationMs: 9000 });
+        const fresh = await (await fetch('/_hub/api/anime')).json();
+        if (fresh && fresh.ok) renderAnimeVault(fresh);
+      } else if (force) {
+        toast(`已檢查 ${d.checked || 0} 部，目前都是最新集數`);
+      }
+    }
+  } catch (_) {}
+}
+
+async function animeQuickAdd() {
+  const inp = document.getElementById('animeAddInput');
+  const st = document.getElementById('animeAddStatus');
+  const title = (inp && inp.value || '').trim();
+  if (!title) return;
+  toast(`正在自動抓取《${title}》封面與集數…`);
+  try {
+    const d = await (await fetch('/_hub/api/anime', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'add', title, status: st ? st.value : '追番中'}) })).json();
+    if (d.ok) {
+      if (inp) inp.value = '';
+      toast(`已收錄《${d.item.title}》${d.item.total_eps ? '（共 ' + d.item.total_eps + ' 集）' : ''}`);
+      loadAnimeVault();
+    } else { toast(d.error || '收錄失敗'); }
+  } catch (e) { toast('收錄失敗：' + e.message); }
+}
+
+async function animeBump(id, delta) {
+  const d = await (await fetch('/_hub/api/anime', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'bump', id, delta}) })).json();
+  if (d.ok) { toast(`《${d.item.title}》已更新至第 ${d.item.watched_ep} 集`); loadAnimeVault(); }
+}
+
+async function animeSetStatus(id, status) {
+  const d = await (await fetch('/_hub/api/anime', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'status', id, status}) })).json();
+  if (d.ok) { toast(`已更新狀態：${status}`); loadAnimeVault(); }
+}
+
+async function animeRefresh(id) {
+  toast('正在重新抓取海報、集數與繁體資料…');
+  const d = await (await fetch('/_hub/api/anime', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'refresh', id}) })).json();
+  if (d.ok) { toast(`已補齊《${d.item.title}》${d.item.total_eps ? '（共 ' + d.item.total_eps + ' 集）' : ''}`); loadAnimeVault(); }
+  else { toast(d.error || '重新抓取失敗'); }
+}
+
+async function animeDelete(id, title) {
+  const d = await (await fetch('/_hub/api/anime', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'delete', id}) })).json();
+  if (d.ok) { toast(`已刪除《${title}》`); loadAnimeVault(); }
+}
+
+async function animeRandomPick() {
+  const d = await (await fetch('/_hub/api/anime', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'random'}) })).json();
+  if (d.ok && d.item) {
+    showActionPill({ title: `🎲 今晚就看：《${d.item.title}》`, sub: `${d.item.status} · 進度 ${d.item.watched_ep}${d.item.total_eps ? '/' + d.item.total_eps : ''} 集${d.item.score ? ' · ★ ' + d.item.score : ''}`, tone: 'ok', durationMs: 7000 });
+  } else { toast(d.error || '還沒有追番紀錄'); }
 }
 
 function _escHtml(s) {

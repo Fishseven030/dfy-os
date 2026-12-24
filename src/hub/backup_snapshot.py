@@ -42,6 +42,7 @@ def create_snapshot(out_dir: Path | None = None) -> dict[str, Any]:
         C.DATA_DIR / "screen-time.json",
         C.DATA_DIR / "hub_state.sqlite",
         C.STUDIO_ROOT / "_剪輯風格記憶.json",
+        C.HOME / "追番館" / "anime_vault.json",
         C.HOME / "設定" / "obsidian_tokens.css",
     ]
     core_src = C.HOME / "核心" / "current" / "src" / "dafeiyu"

@@ -16,8 +16,30 @@ SECRET_PATTERNS = [
 ]
 
 
+REQUIRED_FILES = [
+    "VERSION",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE",
+    "SECURITY.md",
+    "AI_TRAINING_POLICY.md",
+    "LEGAL_AND_COMPLIANCE.md",
+    "robots.txt",
+    ".well-known/tdmrep.json",
+]
+SEMVER_RX = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
+
+
 def main() -> int:
     issues: list[str] = []
+    for rel in REQUIRED_FILES:
+        if not (ROOT / rel).is_file():
+            issues.append(f"MISSING_COMPLIANCE_FILE: {rel}")
+    vf = ROOT / "VERSION"
+    if vf.is_file():
+        ver = vf.read_text(encoding="utf-8").strip()
+        if not SEMVER_RX.match(ver):
+            issues.append(f"INVALID_SEMVER_VERSION: {ver!r}")
     scanned = 0
     for p in ROOT.rglob("*"):
         if ".git" in p.parts or not p.is_file():

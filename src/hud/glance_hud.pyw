@@ -983,6 +983,42 @@ class SkydiveApp:
 
     def _exec_worker(self, cmd: str) -> None:
         # -1. 零顯存複合指令：喚回啟動中心並直達對應分頁（剪片／收工卡／系統）
+        m_anime = re.match(r"^(?:追番|收番|看番)[：:\s]+(.+)$", cmd.strip())
+        if m_anime:
+            title = m_anime.group(1).strip()
+            try:
+                opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+                req = urllib.request.Request(
+                    f"{HUB_BASE_URL}/_hub/api/anime",
+                    data=json.dumps({"action": "add", "title": title, "status": "追番中"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"}, method="POST",
+                )
+                with opener.open(req, timeout=10.0) as r:
+                    d = json.loads(r.read().decode("utf-8"))
+                it = d.get("item") or {}
+                msg = f"🎬 已自動收錄《{it.get('title')}》（共 {it.get('total_eps') or '?'} 集｜★ {it.get('score') or '-'}）" if d.get("ok") else str(d.get("error"))
+                self.root.after(0, lambda: self.reply_lbl.configure(text=msg[:240], fg="#34d399" if d.get("ok") else "#fbbf24"))
+            except Exception as exc:
+                self.root.after(0, lambda: self.reply_lbl.configure(text=f"收番失敗：{exc}", fg="#fbbf24"))
+            return
+
+        if re.match(r"^(?:抽番|隨機抽番|今晚看哪部)$", cmd.strip()):
+            try:
+                opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+                req = urllib.request.Request(
+                    f"{HUB_BASE_URL}/_hub/api/anime",
+                    data=json.dumps({"action": "random"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"}, method="POST",
+                )
+                with opener.open(req, timeout=6.0) as r:
+                    d = json.loads(r.read().decode("utf-8"))
+                it = d.get("item") or {}
+                msg = f"🎲 今晚推薦：《{it.get('title')}》（{it.get('status')} · {it.get('watched_ep')}/{it.get('total_eps') or '?'} 集 · ★{it.get('score') or '-'}）" if d.get("ok") else str(d.get("error"))
+                self.root.after(0, lambda: self.reply_lbl.configure(text=msg[:240], fg="#34d399" if d.get("ok") else "#fbbf24"))
+            except Exception as exc:
+                self.root.after(0, lambda: self.reply_lbl.configure(text=f"抽番失敗：{exc}", fg="#fbbf24"))
+            return
+
         m_cap_save = re.match(r"^(?:存膠囊|封存現場|工作膠囊)(?:[：:\s]+(.*))?$", cmd.strip())
         if m_cap_save:
             note = (m_cap_save.group(1) or "").strip()

@@ -1,8 +1,9 @@
-name: DFY OS CI & Security Audit
+name: DFY OS CI, SemVer & Security Audit
 
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*.*.*' ]
   pull_request:
     branches: [ main ]
 
@@ -16,5 +17,5 @@ jobs:
           python-version: '3.11'
       - name: Compile all Python modules
         run: python -m compileall -q src scripts
-      - name: Run Zero-Secret Security Audit
+      - name: Run Zero-Secret, SemVer & Compliance Audit
         run: python scripts/security_audit.py

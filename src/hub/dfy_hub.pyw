@@ -18,6 +18,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+import hub_anime as anime  # noqa: E402
 import hub_chronicle as chronicle  # noqa: E402
 import hub_contracts as C  # noqa: E402
 import hub_infra as infra  # noqa: E402
@@ -340,6 +341,7 @@ class HubHandler(BaseHTTPRequestHandler):
                 "/_hub/api/weapons/capsules": weapons.list_context_capsules,
                 "/_hub/api/weapons/war-report": weapons.build_weekly_war_report,
                 "/_hub/api/macros": macros.list_macros,
+                "/_hub/api/anime": lambda: anime.query_anime(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("q", [""])[0]),
                 "/_hub/api/vram/status": services.vram_local_status,
                 "/_hub/api/qwen4/status": services.qwen4_status,
                 "/_hub/api/briefing/latest": lambda: infra.read_json_resilient(C.BRIEFING_JSON, err_log=C.HUB_ERR_LOG),
@@ -381,6 +383,7 @@ class HubHandler(BaseHTTPRequestHandler):
             "/_hub/api/weapons/jd": lambda b: _ask_core_from_hub(weapons.build_jd_tailor_prompt(str(b.get("jd") or ""))),
             "/_hub/api/weapons/capsule": lambda b: weapons.restore_context_capsule(str(b.get("id") or "")) if b.get("action") == "restore" else weapons.save_context_capsule(str(b.get("name") or ""), str(b.get("note") or "")),
             "/_hub/api/macros/run": lambda b: macros.run_macro(str(b.get("id") or "")),
+            "/_hub/api/anime": lambda b: anime.handle_anime_post(b),
         }
         if path in post_routes:
             self._send_json(post_routes[path](self._read_body_json())); return

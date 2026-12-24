@@ -1,4 +1,4 @@
-# Core hub, agent engine, briefing, macros, and evolution use Python 3.11+ stdlib only.
+# Core hub, agent engine, anime vault, briefing, macros, and evolution use Python 3.11+ stdlib only.
 # Optional dependencies for Glance HUD screen capture & hardware telemetry:
 Pillow>=10.0.0
 psutil>=5.9.0
