@@ -1,7 +1,7 @@
 # Legal Notice, Disclaimer & Regulatory Compliance
 # 法律警語、免責聲明與合規規範
 
-> **Version**: `v6.1.0` (Strict SemVer 2.0.0)
+> **Version**: `v6.1.1` (Strict SemVer 2.0.0)
 
 ## 1. 嚴格免責聲明（Disclaimer & Limitation of Liability）
 

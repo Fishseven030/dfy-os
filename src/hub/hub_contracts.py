@@ -11,19 +11,29 @@ import os
 from pathlib import Path
 from typing import TypedDict
 
-# === 核心目錄與埠號常數 ===
+# === 核心目錄與埠號常數（同時相容本機完整版與 GitHub 開源版目錄結構） ===
 HERE = Path(__file__).resolve().parent
-HOME = Path(os.environ.get("DFY_HOME") or HERE.parent)
+_DEFAULT_HOME = HERE.parents[1] if (HERE.name == "hub" and HERE.parent.name == "src") else HERE.parent
+HOME = Path(os.environ.get("DFY_HOME") or _DEFAULT_HOME)
+
+
+def _pick_existing(primary: Path, *fallbacks: Path) -> Path:
+    for p in (primary, *fallbacks):
+        if p.exists():
+            return p
+    return primary
+
+
 EXTRA_REPOS: tuple[Path, ...] = tuple(
-    p for p in (HOME.parent / "工具啟動中心",) if p != HOME
+    p for p in (HOME.parent / "工具啟動中心",) if p != HOME and p.exists()
 )
-DATA_DIR = HOME / "核心" / "current" / "data"
+DATA_DIR = (HOME / "核心" / "current" / "data") if (HOME / "核心").is_dir() else (HOME / "data")
 LOGS_DIR = DATA_DIR / "logs"
 
 CORE_HOST = os.environ.get("DFY_CORE_HOST") or "127.0.0.1"
-CORE_PORT = 18765
+CORE_PORT = int(os.environ.get("DFY_CORE_PORT") or 18765)
 HUB_HOST = os.environ.get("DFY_HUB_HOST") or "127.0.0.1"
-HUB_PORT = 18766
+HUB_PORT = int(os.environ.get("DFY_HUB_PORT") or 18766)
 QWEN4_PORT = 18900
 
 # === 關鍵狀態與設定檔路徑（SSOT） ===
@@ -35,11 +45,11 @@ DESKTOP_TOKEN_FILE = DATA_DIR / "desktop.token"
 HUB_STATE_DB = DATA_DIR / "hub_state.sqlite"
 HUB_ERR_LOG = LOGS_DIR / "hub_errors.log"
 
-EDGE_PROFILE_DIR = HERE / "hub_edge_profile"
-HUB_HTML_FILE = HERE / "hub_ui.html"
-OBSIDIAN_TOKENS_FILE = HERE / "obsidian_tokens.css"
+EDGE_PROFILE_DIR = DATA_DIR / "hub_edge_profile" if not (HERE / "hub_edge_profile").exists() else (HERE / "hub_edge_profile")
+HUB_HTML_FILE = _pick_existing(HERE / "hub_ui.html", HERE.parent / "ui" / "hub_ui.html")
+OBSIDIAN_TOKENS_FILE = _pick_existing(HERE / "obsidian_tokens.css", HERE.parent / "ui" / "obsidian_tokens.css")
 
-BRIEFING_DIR = HOME / "工作外掛" / "briefing_worker"
+BRIEFING_DIR = _pick_existing(HOME / "工作外掛" / "briefing_worker", HERE.parent / "plugins" / "briefing")
 BRIEFING_SCRIPT = BRIEFING_DIR / "daily_briefing.py"
 BRIEFING_JSON = BRIEFING_DIR / "runtime" / "briefing_latest.json"
 

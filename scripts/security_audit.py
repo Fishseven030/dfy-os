@@ -26,6 +26,8 @@ REQUIRED_FILES = [
     "LEGAL_AND_COMPLIANCE.md",
     "robots.txt",
     ".well-known/tdmrep.json",
+    "start.py",
+    "start_dfy.bat",
 ]
 SEMVER_RX = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
 

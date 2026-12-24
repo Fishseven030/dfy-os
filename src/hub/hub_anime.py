@@ -23,7 +23,7 @@ from typing import Any
 import hub_contracts as C
 import hub_infra as infra
 
-ANIME_DIR = C.HOME / "追番館"
+ANIME_DIR = (C.HOME / "追番館") if ((C.HOME / "追番館").is_dir() or (C.HOME / "核心").is_dir()) else (C.DATA_DIR / "anime_vault")
 ANIME_VAULT_FILE = ANIME_DIR / "anime_vault.json"
 VALID_STATUSES = ("追番中", "待看", "已看完", "暫停")
 WEEK_SEC = 7 * 86400

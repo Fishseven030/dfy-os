@@ -1,6 +1,6 @@
-# DFY OS (`v6.1.0`) — Local-First Modular Personal AI Operating System
+# DFY OS (`v6.1.1`) — Local-First Modular Personal AI Operating System
 
-![Version](https://img.shields.io/badge/version-v6.1.0-blue?style=flat-square)
+![Version](https://img.shields.io/badge/version-v6.1.1-blue?style=flat-square)
 ![SemVer](https://img.shields.io/badge/SemVer-2.0.0-informational?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 ![AI Training](https://img.shields.io/badge/AI%20Training-Prohibited%20(No%20Claude%20%2F%20TDM%20Opt--Out)-red?style=flat-square)
@@ -55,15 +55,34 @@ DFY-OS-OpenSource/
 └── LICENSE                       # MIT License
 ```
 
-## Quick Start (Windows 10 / 11, Python 3.11+)
+## Quick Start — 1-Click Out-of-the-Box (Windows 10 / 11, Python 3.11+)
 
-1. Copy `config/modules.example.json` to `config/modules.json` and choose your modules.
-2. Run the strict pre-publish security & compliance audit before any commit:
+### Option A: Double-Click Launch (No API Key Required!)
+1. Download or clone this repository:
    ```powershell
-   python -m compileall -q src scripts
-   python scripts/security_audit.py
+   git clone https://github.com/Fishseven030/dfy-os.git
+   cd dfy-os
    ```
-3. Configure your own OpenAI-compatible / DeepSeek backend endpoint locally (never commit API keys or `.env` files).
+2. **Double-click `start_dfy.bat`** (or run `python start.py`).
+3. It automatically initializes `data/` and `config/modules.json`, boots the local Hub at `http://127.0.0.1:18766/_hub/`, and opens your browser!
+
+**Works immediately with 0 API keys & 0 pip installs (Python stdlib only)**:
+- **DFY Anime Vault** (auto-fetch posters, episodes, ratings, weekly ongoing-anime checks, `▶ 動畫瘋` watch links)
+- **Multi-Source Daily Briefing** (whitelisted RSS tech/news magazine)
+- **Real-Time Hardware Telemetry & Flight Recorder** (RAM / VRAM / Disk / HTTP Latency)
+- **Flow Macros & Context Warp Capsules**
+
+### Option B: Optional Full Features
+- Install optional dependencies for Glance HUD screen capture & extended telemetry:
+  ```powershell
+  pip install -r requirements.txt
+  ```
+- To enable the AI Chat tab (`127.0.0.1:18765`), connect your own OpenAI-compatible or DeepSeek backend locally (never commit API keys or `.env` files).
+- Run the strict pre-publish security & compliance audit before any commit:
+  ```powershell
+  python -m compileall -q src scripts start.py
+  python scripts/security_audit.py
+  ```
 
 ## Versioning & Governance
 

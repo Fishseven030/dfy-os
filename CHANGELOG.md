@@ -5,6 +5,15 @@ All notable changes to **DFY OS** are documented in this file.
 The format strictly follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
 and this project adheres strictly to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [6.1.1] - 2026-12-24
+
+### Fixed
+- **Open-Source Dual-Layout Auto-Resolution (`src/hub/hub_contracts.py`, `src/hub/hub_anime.py`)**: Automatically resolves `src/ui/hub_ui.html`, `src/ui/obsidian_tokens.css`, `src/plugins/briefing/daily_briefing.py`, and `data/` on fresh GitHub clones (fixing `hub_ui.html missing` when launched directly from the open-source layout).
+- Added `DFY_HUB_PORT` / `DFY_CORE_PORT` environment variable support for conflict-free local execution.
+
+### Added
+- **Zero-Config 1-Click Launchers (`start.py`, `start_dfy.bat`)**: Double-click `start_dfy.bat` (or run `python start.py`) to auto-initialize `data/` and `config/modules.json`, start the local Hub (`127.0.0.1:18766`), verify HTTP 200 readiness, and automatically open the browser dashboard.
+
 ## [6.1.0] - 2026-12-24
 
 ### Added
